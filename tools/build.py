@@ -31,6 +31,7 @@ def e(s):
 HEAD = """<!DOCTYPE html>
 <html lang="ko"><head>
 <meta charset="utf-8">
+<meta name="naver-site-verification" content="e7fda14a9f965d7486c61e572f9298598e129c39" />
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="naver-site-verification" content="ebceab951bbf9e4ccd86d91d3157df28e4a3af1e">
 <title>{title}</title>
