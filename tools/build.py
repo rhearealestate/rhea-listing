@@ -10,9 +10,9 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = os.environ.get("SITE_URL", "https://rhea-listing.pages.dev")
+SITE = os.environ.get("SITE_URL", "https://listing.rhea-realty.com")
 TEL = "02-987-0077"
-HOME = "https://rhearealestate.imweb.me"
+HOME = "https://rhea-realty.com"
 
 
 def won(man):

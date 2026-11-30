@@ -1,6 +1,6 @@
 <!-- 아임웹 설정 > SEO > Footer Code 에 들어간 코드 사본. 아임웹은 저장 시 HTML 엔티티(&amp; 등)를 풀어버리므로 코드 안에 엔티티 문자열을 쓰지 말 것 -->
 <style>
-/* 레아: 메인 '신규 매물' 칸을 매물 사이트(rhea-listing.pages.dev) 목록으로 표시 */
+/* 레아: 메인 '신규 매물' 칸을 매물 사이트(listing.rhea-realty.com) 목록으로 표시 */
 .rh-on > :not(.rh-feed){display:none!important}
 .rh-feed{width:100%;font-family:'Noto Sans KR',sans-serif}
 .rh-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 16px}
@@ -19,7 +19,7 @@
 </style>
 <script>
 (function(){
-  var FEED="https://rhea-listing.pages.dev/data/listings.json";
+  var FEED="https://listing.rhea-realty.com/data/listings.json";
   var SLOTS=[{id:"w2026102288c7df5445624",n:10,m:false},{id:"w20261022487579dbd7ced",n:6,m:true}];
   function esc(s){var M={};M[String.fromCharCode(38)]=String.fromCharCode(38)+"amp;";M["<"]=String.fromCharCode(38)+"lt;";M[">"]=String.fromCharCode(38)+"gt;";M[String.fromCharCode(34)]=String.fromCharCode(38)+"quot;";return String(s).replace(/[&<>"]/g,function(c){return M[c];});}
   function render(d){
