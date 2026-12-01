@@ -64,7 +64,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=3">
+<link rel="stylesheet" href="/assets/style.css?v=4">
 {ld}
 </head><body>
 <header class="top"><div class="wrap top-in">
@@ -102,6 +102,12 @@ def gu_dong(area):
 def crumbs(items):
     return {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(items, 1)]}
+
+
+CTA = f"""<section class="cta2 list"><div class="cta2-in">
+<div><p class="eng">FOR BUYERS</p><h2>원하는 조건의 건물을 찾고 계신가요</h2><p>지역·용도·예산을 남기시면 공개 전 매물까지 선별해 먼저 안내합니다.</p><a href="{HOME}/28">매수 조건 등록</a></div>
+<div><p class="eng">FOR OWNERS</p><h2>건물 매각을 검토 중이신가요</h2><p>실거래·주변 시세를 바탕으로 매각가와 매각 전략을 무료로 검토해 드립니다.</p><a href="{HOME}/15">매각 상담 신청</a></div>
+</div></section>"""
 
 
 def card(it):
@@ -164,7 +170,7 @@ def build(src_root):
 </div></section>
 <main class="wrap">{area_nav(groups)}<p class="count">총 {len(data)}건</p><div class="grid">
 {''.join(card(it) for it in data)}
-</div></main>
+</div>{CTA}</main>
 """
     index += foot()
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(index)
@@ -188,7 +194,7 @@ def build(src_root):
 </div></section>
 <main class="wrap">{area_nav(groups, gu)}<p class="count">{gu} {len(items)}건</p><div class="grid">
 {''.join(card(it) for it in items)}
-</div></main>
+</div>{CTA}</main>
 """
         p += foot()
         d = os.path.join(ROOT, "area", GU_SLUG[gu])
@@ -230,9 +236,15 @@ def build(src_root):
 <p class="dprice">{won(it['price'])}<span>원</span></p>
 <ul class="sum">{lines}</ul>
 <a class="btn" href="tel:{TEL}">전화 문의하기 {TEL}</a>
+<a class="btn2" href="{HOME}/28">비슷한 조건 매물 받기</a>
+<p class="dnote">조건을 남기시면 공개 전 매물까지 대표 공인중개사가 직접 선별해 안내합니다.</p>
 </div></div>
 <section class="intro"><h2>매물 소개</h2><p>{e(it['seo_desc'])}</p></section>
 <div class="dimgs">{details}</div>
+<section class="cta2"><div class="cta2-in">
+<div><p class="eng">FOR BUYERS</p><h2>원하는 조건의 건물을 찾고 계신가요</h2><p>지역·용도·예산을 남기시면 공개 전 매물까지 선별해 먼저 안내합니다.</p><a href="{HOME}/28">매수 조건 등록</a></div>
+<div><p class="eng">FOR OWNERS</p><h2>건물 매각을 검토 중이신가요</h2><p>실거래·주변 시세를 바탕으로 매각가와 매각 전략을 무료로 검토해 드립니다.</p><a href="{HOME}/15">매각 상담 신청</a></div>
+</div></section>
 <p class="more"><a class="back bottom" href="/area/{GU_SLUG[gu]}/">{gu} 다른 매물 보기</a> · <a class="back bottom" href="/">전체 매물 목록</a></p>
 </main>
 """
