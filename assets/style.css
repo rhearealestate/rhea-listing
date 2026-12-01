@@ -121,3 +121,9 @@ body{padding-bottom:58px}
 .gsrc{font-size:13px!important;color:var(--mute);margin-top:34px!important}
 .guide .cta2{margin-bottom:70px}
 @media(max-width:640px){.glist{grid-template-columns:1fr;gap:14px;margin:28px 0 40px}.gcard{padding:24px 20px}.guide h1{font-size:25px}.gbody h2{font-size:19px}.gbody p,.gbody ul li,.gflow li{font-size:14.5px}}
+.gtable{overflow-x:auto;margin-top:14px}
+.gtable table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
+.gtable th{background:var(--navy);color:#fff;font-weight:500;padding:11px 10px;text-align:center;font-size:13.5px}
+.gtable td{border-bottom:1px solid var(--line);padding:11px 10px;text-align:center}
+.gtable td:first-child{font-weight:700;color:var(--navy)}
+.gtable tbody tr:nth-child(even){background:#faf8f3}
