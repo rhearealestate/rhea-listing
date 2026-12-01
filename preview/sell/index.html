@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>[시안] 매각·임대 의뢰 | 레아부동산</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--sub:rgba(17,17,17,.62);--line:rgba(17,17,17,.12);--mist:#f3f4f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,-apple-system,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;word-break:keep-all;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* header */
+.hd{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 40px}
+.hd nav{display:flex;gap:22px;font-size:12.5px;font-weight:300}
+.hd nav.r{justify-content:flex-end}
+.hd nav a:hover{text-decoration:underline;text-underline-offset:3px}
+.wm{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:25px;letter-spacing:.06em}
+
+/* hero triptych */
+.hero{position:relative;display:grid;grid-template-columns:repeat(3,1fr);height:min(78vh,620px);overflow:hidden}
+.hero figure{overflow:hidden}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.42) 100%)}
+.hcap{position:absolute;left:0;right:0;bottom:56px;text-align:center;color:#fff;z-index:2}
+.hcap h1{font-weight:500;font-size:30px;letter-spacing:-.02em}
+.hcap p{font-size:15px;font-weight:300;margin-top:10px;opacity:.92}
+.pill{display:inline-block;margin-top:24px;background:rgba(255,255,255,.72);color:var(--ink);border-radius:50px;padding:12px 26px;font-size:14.5px;font-weight:500}
+.pill:hover{background:#fff}
+
+/* sections */
+.sec{padding:88px 40px}
+.sec.mist{background:var(--mist)}
+.in{max-width:1200px;margin:0 auto}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:28px}
+.sh h2{font-size:17px;font-weight:500}
+.more{font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+
+/* statement */
+.state{max-width:760px}
+.state p.big{font-size:27px;font-weight:500;line-height:1.55;letter-spacing:-.028em}
+.state p.sm{font-size:16px;line-height:1.85;color:var(--sub);margin-top:22px}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.gal a figure{aspect-ratio:4/5;overflow:hidden;background:#e7e8ea}
+.gal a img{transition:transform .6s ease}
+.gal a:hover img{transform:scale(1.03)}
+.gal .c1{font-size:13px;margin-top:12px}
+.gal .c2{font-size:12.5px;color:var(--sub);margin-top:4px;font-weight:300}
+
+/* rows */
+.rows{border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:220px 1fr;gap:40px;padding:26px 0;border-bottom:1px solid var(--line)}
+.row dt{font-size:15px;font-weight:500}
+.row dd{font-size:15.5px;line-height:1.8;color:var(--sub)}
+.split{display:grid;grid-template-columns:1fr 2fr;gap:60px}
+.split h2{font-size:17px;font-weight:500}
+.split .note{font-size:13.5px;color:var(--sub);line-height:1.8;margin-top:12px;font-weight:300}
+
+/* closing */
+.close{text-align:center;padding:110px 40px}
+.close p.big{font-size:24px;font-weight:500;letter-spacing:-.02em}
+.close p.sm{font-size:15px;color:var(--sub);margin-top:12px}
+.btn{display:inline-block;margin-top:28px;background:var(--ink);color:#fff;border-radius:50px;padding:14px 32px;font-size:14.5px;font-weight:500}
+.tel{display:block;margin-top:16px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+.ft{background:var(--mist);padding:40px;font-size:12px;color:var(--sub);line-height:1.9;font-weight:300}
+.ft b{color:var(--ink);font-weight:500}
+.tag{position:fixed;right:12px;bottom:12px;opacity:.75;background:#111;color:#fff;font-size:12px;padding:8px 12px;border-radius:4px;z-index:20}
+
+@media(max-width:820px){
+.hd{padding:0 18px;height:56px}.hd nav.l{display:none}.hd{grid-template-columns:auto 1fr}.wm{font-size:22px}.hd nav{gap:14px;font-size:12px}
+.hero{grid-template-columns:1fr;height:72vh}.hero figure:nth-child(n+2){display:none}
+.hcap{bottom:40px;padding:0 20px}.hcap h1{font-size:24px}.hcap p{font-size:14px}
+.sec{padding:64px 18px}
+.state p.big{font-size:21px}.state p.sm{font-size:15px}
+.gal{grid-template-columns:repeat(2,1fr);gap:12px}
+.row{grid-template-columns:1fr;gap:8px;padding:20px 0}
+.split{grid-template-columns:1fr;gap:24px}
+.close{padding:80px 18px}.close p.big{font-size:20px}
+.ft{padding:32px 18px}
+}
+</style>
+</head><body>
+
+<header class="hd">
+<nav class="l"><a href="https://rhea-realty.com/28">매수 상담</a><a href="https://rhea-realty.com/15">매각 의뢰</a><a href="/">매물 보기</a></nav>
+<a class="wm" href="https://rhea-realty.com">RHEA</a>
+<nav class="r"><a href="/guide/">매매 가이드</a><a href="tel:02-987-0077">02-987-0077</a></nav>
+</header>
+
+<section class="hero">
+<figure><img src="/img/0546/00.jpg" alt="수유동 삼양로 대로변 코너 근생건물"></figure>
+<figure><img src="/img/0543/00.jpg" alt="미아동 삼양로 대로변 근생빌딩"></figure>
+<figure><img src="/img/0551/00.jpg" alt="창동 도봉로 대로변 통건물"></figure>
+<div class="hcap">
+<h1>건물 매각, 가격 검토부터</h1>
+<p>실거래와 주변 시세로 매각 가능 가격대를 먼저 살펴봅니다</p>
+<a class="pill" href="#req">매각 상담 신청</a>
+</div>
+</section>
+
+<section class="sec">
+<div class="in state">
+<p class="big">대표 공인중개사가 건물을 직접 보고, 서류를 확인하고, 사진을 찍습니다. 매각가는 그 다음에 이야기합니다.</p>
+<p class="sm">같은 구 안에서도 도로 폭과 용도지역에 따라 대지 3.3㎡당 거래가가 두 배 가까이 차이 납니다. 레아부동산은 구 평균이 아니라 같은 조건의 실거래를 기준으로 매각 가격대와 수요층을 정하고, 그에 맞는 방식으로 건물을 소개합니다.</p>
+</div>
+</section>
+
+<section class="sec mist">
+<div class="in">
+<div class="sh"><h2>소개 중인 건물</h2><a class="more" href="/">전체 매물</a></div>
+<div class="gal">
+<a href="/0546/"><figure><img src="/img/0546/00.jpg" alt="" loading="lazy"></figure><p class="c1">수유동 삼양로 대로변 코너</p><p class="c2">매물번호 0546 · 근린생활시설</p></a>
+<a href="/0549/"><figure><img src="/img/0549/00.jpg" alt="" loading="lazy"></figure><p class="c1">수유동 삼양로 대로변</p><p class="c2">매물번호 0549 · 근린생활시설</p></a>
+<a href="/0544/"><figure><img src="/img/0544/00.jpg" alt="" loading="lazy"></figure><p class="c1">쌍문동 2021년 준공 코너</p><p class="c2">매물번호 0544 · 근린생활시설</p></a>
+<a href="/0550/"><figure><img src="/img/0550/00.jpg" alt="" loading="lazy"></figure><p class="c1">수유동 2023년 신축</p><p class="c2">매물번호 0550 · 통건물</p></a>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="in split">
+<div><h2>의뢰하시면</h2><p class="note">상담과 매각가 검토는 무료입니다.</p></div>
+<dl class="rows">
+<div class="row"><dt>매각가 검토</dt><dd>같은 동·같은 도로 조건의 실거래, 현재 매물 호가, 임대 현황을 비교해 현실적인 가격대를 말씀드립니다.</dd></div>
+<div class="row"><dt>서류 점검</dt><dd>건축물대장·등기사항증명서·토지이용계획으로 용도, 면적, 위반 여부를 매각 전에 확인합니다.</dd></div>
+<div class="row"><dt>수요층과 소개 방식</dt><dd>사옥·병원처럼 직접 쓸 매수자인지, 임대 수익을 보는 매수자인지 정하고 그에 맞게 소개합니다.</dd></div>
+<div class="row"><dt>현장 촬영과 자료</dt><dd>직접 촬영한 사진과 매물 페이지를 만들어 홈페이지, 매물 사이트, 네이버부동산, 블로그에 게재합니다.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="sec mist">
+<div class="in split">
+<div><h2>공개 범위</h2><p class="note">임차인이나 주변에 알려지는 것이 부담이라면 범위를 줄일 수 있습니다.</p></div>
+<dl class="rows">
+<div class="row"><dt>전체 공개</dt><dd>모든 채널에 매물을 게재합니다.</dd></div>
+<div class="row"><dt>부분 공개</dt><dd>건물명과 지번을 노출하지 않고 동 단위로만 소개합니다.</dd></div>
+<div class="row"><dt>개별 안내</dt><dd>광고 없이 조건이 맞는 매수 등록 고객에게만 안내합니다.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="sec">
+<div class="in split">
+<div><h2>진행 순서</h2><p class="note">중개보수는 공인중개사법과 서울특별시 조례가 정한 범위 안에서 계약 전에 안내합니다.</p></div>
+<dl class="rows">
+<div class="row"><dt>1</dt><dd>의뢰 접수 후 전화 상담</dd></div>
+<div class="row"><dt>2</dt><dd>현장 확인과 서류 검토</dd></div>
+<div class="row"><dt>3</dt><dd>매각가와 소개 방식 제안</dd></div>
+<div class="row"><dt>4</dt><dd>매물 등록, 매수자 소개, 조건 협의와 계약</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="close" id="req">
+<p class="big">건물 주소와 연락처만 남겨 주세요</p>
+<p class="sm">대표 공인중개사가 확인 후 직접 연락드립니다. 상가·사무실 임대 의뢰도 받습니다.</p>
+<a class="btn" href="https://rhea-realty.com/15">의뢰 접수</a>
+<a class="tel" href="tel:02-987-0077">전화 상담 02-987-0077</a>
+</section>
+
+<footer class="ft">
+<b>레아공인중개사사무소</b><br>
+대표(개업공인중개사) 길준희 · 중개사무소 등록번호 11305-2022-00106<br>
+서울특별시 강북구 솔매로45길 53, 1층 (미아동) · 02-987-0077
+</footer>
+<div class="tag">시안 · 비공개 미리보기</div>
+</body></html>
