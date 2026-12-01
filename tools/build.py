@@ -64,7 +64,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=6">
+<link rel="stylesheet" href="/assets/style.css?v=7">
 {ld}
 </head><body>
 <header class="top"><div class="wrap top-in">
@@ -105,8 +105,8 @@ def crumbs(items):
 
 
 CTA = f"""<section class="cta2 list"><div class="cta2-in">
-<div><p class="eng">FOR BUYERS</p><h2>원하는 조건의 건물을 찾고 계신가요</h2><p>지역·용도·예산을 남기시면 공개 전 매물까지 선별해 먼저 안내합니다.</p><a href="{HOME}/28">매수 조건 등록</a></div>
-<div><p class="eng">FOR OWNERS</p><h2>건물 매각을 검토 중이신가요</h2><p>실거래·주변 시세를 바탕으로 매각가와 매각 전략을 무료로 검토해 드립니다.</p><a href="{HOME}/15">매각 상담 신청</a></div>
+<div><h2>원하는 조건의 건물을 찾고 계신가요</h2><p>지역·용도·예산을 남기시면 공개 전 매물까지 선별해 먼저 안내합니다.</p><a href="{HOME}/28">매수 조건 등록</a></div>
+<div><h2>건물 매각을 검토 중이신가요</h2><p>실거래·주변 시세를 바탕으로 매각가와 매각 전략을 무료로 검토해 드립니다.</p><a href="{HOME}/15">매각 상담 신청</a></div>
 </div></section>"""
 
 
@@ -164,7 +164,6 @@ def build(src_root):
                       SITE + "/", SITE + data[0]["imgs"][0],
                       [crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/")]), item_list(data)])
     index += f"""<section class="hero"><div class="wrap">
-<p class="eng">FOR SALE</p>
 <h1>매물 보기</h1>
 <p class="lead">레아부동산이 직접 확인한 건물 매매 매물입니다. 상세 조건과 현장 안내는 전화로 문의해 주세요.</p>
 </div></section>
@@ -188,7 +187,6 @@ def build(src_root):
                       url, SITE + items[0]["imgs"][0],
                       [crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/"), (gu, url)]), item_list(items)])
         p += f"""<section class="hero"><div class="wrap">
-<p class="eng">FOR SALE</p>
 <h1>{gu} 건물 매매</h1>
 <p class="lead">{e(dong_txt)} 일대 빌딩·건물 매매 매물 {len(items)}건입니다. 상세 조건과 현장 안내는 전화로 문의해 주세요.</p>
 </div></section>
@@ -242,8 +240,8 @@ def build(src_root):
 <section class="intro"><h2>매물 소개</h2><p>{e(it['seo_desc'])}</p></section>
 <div class="dimgs">{details}</div>
 <section class="cta2"><div class="cta2-in">
-<div><p class="eng">FOR BUYERS</p><h2>원하는 조건의 건물을 찾고 계신가요</h2><p>지역·용도·예산을 남기시면 공개 전 매물까지 선별해 먼저 안내합니다.</p><a href="{HOME}/28">매수 조건 등록</a></div>
-<div><p class="eng">FOR OWNERS</p><h2>건물 매각을 검토 중이신가요</h2><p>실거래·주변 시세를 바탕으로 매각가와 매각 전략을 무료로 검토해 드립니다.</p><a href="{HOME}/15">매각 상담 신청</a></div>
+<div><h2>원하는 조건의 건물을 찾고 계신가요</h2><p>지역·용도·예산을 남기시면 공개 전 매물까지 선별해 먼저 안내합니다.</p><a href="{HOME}/28">매수 조건 등록</a></div>
+<div><h2>건물 매각을 검토 중이신가요</h2><p>실거래·주변 시세를 바탕으로 매각가와 매각 전략을 무료로 검토해 드립니다.</p><a href="{HOME}/15">매각 상담 신청</a></div>
 </div></section>
 <p class="more"><a class="back bottom" href="/area/{GU_SLUG[gu]}/">{gu} 다른 매물 보기</a> · <a class="back bottom" href="/">전체 매물 목록</a></p>
 </main>
@@ -267,10 +265,10 @@ def build(src_root):
     shutil.rmtree(gdir, ignore_errors=True)
     guide_urls = [SITE + "/guide/"]
     og = SITE + data[0]["imgs"][0]
-    gl = "".join(f'<a class="gcard" href="/guide/{g["slug"]}/"><p class="eng">GUIDE</p><h2>{e(g["h1"])}</h2><p>{e(g["lead"])}</p><span>읽어보기 →</span></a>' for g in guides)
+    gl = "".join(f'<a class="gcard" href="/guide/{g["slug"]}/"><h2>{e(g["h1"])}</h2><p>{e(g["lead"])}</p><span>읽어보기 →</span></a>' for g in guides)
     gi = page_head("꼬마빌딩·건물 매매 가이드 | 레아부동산", "꼬마빌딩·근생건물 매도와 매수 과정에서 확인할 서류, 가격, 임대차, 세금과 비용을 정리한 레아부동산 매매 가이드입니다.",
                    SITE + "/guide/", og, [crumbs([("레아부동산", HOME), ("매매 가이드", SITE + "/guide/")])])
-    gi += f"""<section class="hero"><div class="wrap"><p class="eng">GUIDE</p><h1>매매 가이드</h1>
+    gi += f"""<section class="hero"><div class="wrap"><h1>매매 가이드</h1>
 <p class="lead">건물을 사고팔 때 계약 전에 확인해야 할 내용을 정리했습니다.</p></div></section>
 <main class="wrap"><div class="glist">{gl}</div>{CTA}</main>
 """ + foot()
@@ -288,7 +286,7 @@ def build(src_root):
                        [art, crumbs([("레아부동산", HOME), ("매매 가이드", SITE + "/guide/"), (g["h1"], url)])])
         gp += f"""<main class="wrap guide">
 <nav class="crumb" aria-label="현재 위치"><a href="/guide/">매매 가이드</a> › <span>{e(g['h1'])}</span></nav>
-<article><p class="eng">GUIDE</p><h1>{e(g['h1'])}</h1><p class="glead">{e(g['lead'])}</p>
+<article><h1>{e(g['h1'])}</h1><p class="glead">{e(g['lead'])}</p>
 <p class="gmeta">레아공인중개사사무소 대표 공인중개사 길준희 · {g['date'].replace('-', '.')}</p>
 <div class="gbody">{body}</div></article>
 {CTA}

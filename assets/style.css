@@ -127,3 +127,11 @@ body{padding-bottom:58px}
 .gtable td{border-bottom:1px solid var(--line);padding:11px 10px;text-align:center}
 .gtable td:first-child{font-weight:700;color:var(--navy)}
 .gtable tbody tr:nth-child(even){background:#faf8f3}
+/* 장식 축소 */
+.hero h1{margin-top:0}
+.cta2 h2{margin-top:0}
+.gcard h2{margin-top:0}
+.guide h1{margin-top:4px}
+.intro{background:none;border-left:0;border-top:1px solid var(--navy);padding:22px 0 0}
+.gbox{background:none;border-left:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+@media(max-width:640px){.intro{padding:18px 0 0;margin:34px 0 0}}
