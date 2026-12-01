@@ -14,6 +14,23 @@ SITE = os.environ.get("SITE_URL", "https://listing.rhea-realty.com")
 TEL = "02-987-0077"
 HOME = "https://rhea-realty.com"
 
+# 지역별 매물 페이지 주소 (구 이름 → 영문 주소)
+GU_SLUG = {"강북구": "gangbuk", "도봉구": "dobong", "노원구": "nowon", "성북구": "seongbuk",
+           "종로구": "jongno", "성동구": "seongdong", "중구": "junggu", "동대문구": "dongdaemun",
+           "마포구": "mapo", "용산구": "yongsan", "강남구": "gangnam", "서초구": "seocho"}
+
+AGENT = {
+    "@type": "RealEstateAgent",
+    "@id": HOME + "/#agent",
+    "name": "레아공인중개사사무소",
+    "alternateName": "레아부동산",
+    "url": HOME,
+    "telephone": "+82-2-987-0077",
+    "address": {"@type": "PostalAddress", "streetAddress": "솔매로45길 53, 1층",
+                "addressLocality": "강북구", "addressRegion": "서울특별시", "addressCountry": "KR"},
+    "areaServed": ["서울특별시 강북구", "서울특별시 도봉구", "서울특별시 노원구", "서울특별시 성북구", "서울특별시"],
+}
+
 
 def won(man):
     eok, rest = divmod(man, 10000)
@@ -38,6 +55,8 @@ HEAD = """<!DOCTYPE html>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="레아부동산">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
@@ -45,7 +64,8 @@ HEAD = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=2">
+<link rel="stylesheet" href="/assets/style.css?v=3">
+{ld}
 </head><body>
 <header class="top"><div class="wrap top-in">
 <a class="brand" href="{home}">레아부동산</a>
@@ -64,8 +84,47 @@ FOOT = """<footer class="foot"><div class="wrap">
 """
 
 
-def page_head(title, desc, url, image):
-    return HEAD.format(title=e(title), desc=e(desc), url=url, image=image, home=HOME, tel=TEL)
+def page_head(title, desc, url, image, ld=None):
+    graph = [AGENT] + (ld or [])
+    block = '<script type="application/ld+json">' + json.dumps(
+        {"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    return HEAD.format(title=e(title), desc=e(desc), url=url, image=image, home=HOME, tel=TEL, ld=block)
+
+
+def gu_dong(area):
+    parts = area.split()
+    gu = parts[0]
+    if gu not in GU_SLUG:
+        sys.exit(f"GU_SLUG에 없는 구: {gu} (build.py에 추가 필요)")
+    return gu, (parts[1] if len(parts) > 1 else "")
+
+
+def crumbs(items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(items, 1)]}
+
+
+def card(it):
+    return f"""<a class="card" href="/{it['no']}/">
+<div class="thumb"><img src="{it['imgs'][0]}" alt="{e(it['title'])}" loading="lazy"></div>
+<div class="cbody"><p class="cno">매물번호 {it['no']} · {e(it['area'])}</p>
+<p class="cprice">{won(it['price'])}<span>원</span></p>
+<p class="ctitle">{e(it['title'])}</p>
+<p class="csub">{e(it['sub'])}</p></div></a>"""
+
+
+def area_nav(groups, current=None):
+    links = [f'<a href="/"{" class=on" if current is None else ""}>전체</a>']
+    for gu, items in groups.items():
+        cls = " class=on" if gu == current else ""
+        links.append(f'<a href="/area/{GU_SLUG[gu]}/"{cls}>{gu} <span>{len(items)}</span></a>')
+    return '<nav class="areas" aria-label="지역별 매물">' + "".join(links) + "</nav>"
+
+
+def item_list(items):
+    return {"@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "url": f"{SITE}/{it['no']}/", "name": it["title"]}
+        for i, it in enumerate(items, 1)]}
 
 
 def foot():
@@ -89,38 +148,79 @@ def build(src_root):
             imgs.append(f"/img/{no}/{dst_name}")
         item["imgs"] = imgs
 
-    cards = []
+    groups = {}
     for it in data:
-        cards.append(f"""<a class="card" href="/{it['no']}/">
-<div class="thumb"><img src="{it['imgs'][0]}" alt="{e(it['title'])}" loading="lazy"></div>
-<div class="cbody"><p class="cno">매물번호 {it['no']} · {e(it['area'])}</p>
-<p class="cprice">{won(it['price'])}<span>원</span></p>
-<p class="ctitle">{e(it['title'])}</p>
-<p class="csub">{e(it['sub'])}</p></div></a>""")
-    index = page_head("매물 보기 | 레아부동산 상가·사무실·빌딩",
-                      "레아부동산이 직접 확인한 강북·도봉·노원·성북권 및 서울 주요 지역 빌딩·상가·건물 매매 매물 목록입니다.",
-                      SITE + "/", SITE + data[0]["imgs"][0])
+        groups.setdefault(gu_dong(it["area"])[0], []).append(it)
+    gu_names = "·".join(g.replace("구", "") for g in groups)
+
+    index = page_head("빌딩·꼬마빌딩·건물 매매 매물 | 레아부동산 (강북·도봉·노원·성북)",
+                      f"레아부동산이 직접 확인한 서울 {gu_names} 빌딩·꼬마빌딩·상가주택·근생건물 통매매 매물 {len(data)}건. 매물별 대지·연면적·층수·매매가와 현장 사진을 확인하세요.",
+                      SITE + "/", SITE + data[0]["imgs"][0],
+                      [crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/")]), item_list(data)])
     index += f"""<section class="hero"><div class="wrap">
 <p class="eng">FOR SALE</p>
 <h1>매물 보기</h1>
 <p class="lead">레아부동산이 직접 확인한 건물 매매 매물입니다. 상세 조건과 현장 안내는 전화로 문의해 주세요.</p>
 </div></section>
-<main class="wrap"><p class="count">총 {len(data)}건</p><div class="grid">
-{''.join(cards)}
+<main class="wrap">{area_nav(groups)}<p class="count">총 {len(data)}건</p><div class="grid">
+{''.join(card(it) for it in data)}
 </div></main>
 """
     index += foot()
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(index)
 
+    # 지역(구)별 매물 페이지
+    area_urls = []
+    shutil.rmtree(os.path.join(ROOT, "area"), ignore_errors=True)
+    for gu, items in groups.items():
+        url = f"{SITE}/area/{GU_SLUG[gu]}/"
+        area_urls.append(url)
+        dongs = list(dict.fromkeys(gu_dong(it["area"])[1] for it in items if gu_dong(it["area"])[1]))
+        dong_txt = "·".join(dongs)
+        p = page_head(f"{gu} 빌딩·건물 매매 매물 {len(items)}건 | 레아부동산",
+                      f"서울 {gu}({dong_txt}) 빌딩·꼬마빌딩·근생건물·상가주택 매매 매물 {len(items)}건. 레아공인중개사사무소가 직접 확인한 매물의 매매가·대지·연면적을 확인하세요.",
+                      url, SITE + items[0]["imgs"][0],
+                      [crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/"), (gu, url)]), item_list(items)])
+        p += f"""<section class="hero"><div class="wrap">
+<p class="eng">FOR SALE</p>
+<h1>{gu} 건물 매매</h1>
+<p class="lead">{e(dong_txt)} 일대 빌딩·건물 매매 매물 {len(items)}건입니다. 상세 조건과 현장 안내는 전화로 문의해 주세요.</p>
+</div></section>
+<main class="wrap">{area_nav(groups, gu)}<p class="count">{gu} {len(items)}건</p><div class="grid">
+{''.join(card(it) for it in items)}
+</div></main>
+"""
+        p += foot()
+        d = os.path.join(ROOT, "area", GU_SLUG[gu])
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(p)
+
     for it in data:
         d = os.path.join(ROOT, it["no"])
         os.makedirs(d, exist_ok=True)
         url = f"{SITE}/{it['no']}/"
-        p = page_head(it["seo_title"] + " · 레아부동산", it["seo_desc"] + f" 레아공인중개사사무소 {TEL}", url, SITE + it["imgs"][0])
+        gu, dong = gu_dong(it["area"])
+        gu_url = f"{SITE}/area/{GU_SLUG[gu]}/"
+        listing = {
+            "@type": "RealEstateListing",
+            "@id": url + "#listing",
+            "url": url,
+            "name": it["title"],
+            "description": it["seo_desc"],
+            "image": [SITE + x for x in it["imgs"][:1]],
+            "identifier": it["no"],
+            "offers": {"@type": "Offer", "price": it["price"] * 10000, "priceCurrency": "KRW",
+                       "businessFunction": "http://purl.org/goodrelations/v1#Sell",
+                       "offeredBy": {"@id": HOME + "/#agent"}},
+            "contentLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": "서울특별시",
+                                "addressLocality": gu, "streetAddress": dong, "addressCountry": "KR"}},
+        }
+        p = page_head(it["seo_title"] + " · 레아부동산", it["seo_desc"] + f" 레아공인중개사사무소 {TEL}", url, SITE + it["imgs"][0],
+                      [listing, crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/"), (gu, gu_url), (it["title"], url)])])
         lines = "".join(f"<li>{e(s)}</li>" for s in it["summary"])
         details = "".join(f'<img src="{s}" alt="{e(it["title"])} 상세 {i}" loading="lazy">' for i, s in enumerate(it["imgs"][1:], 1))
         p += f"""<main class="wrap detail">
-<a class="back" href="/">← 매물 목록</a>
+<nav class="crumb" aria-label="현재 위치"><a href="/">매물 보기</a> › <a href="/area/{GU_SLUG[gu]}/">{gu}</a> › <span>매물번호 {it['no']}</span></nav>
 <div class="dtop">
 <div class="dimg"><img src="{it['imgs'][0]}" alt="{e(it['title'])}"></div>
 <div class="dinfo">
@@ -131,8 +231,9 @@ def build(src_root):
 <ul class="sum">{lines}</ul>
 <a class="btn" href="tel:{TEL}">전화 문의하기 {TEL}</a>
 </div></div>
+<section class="intro"><h2>매물 소개</h2><p>{e(it['seo_desc'])}</p></section>
 <div class="dimgs">{details}</div>
-<a class="back bottom" href="/">← 매물 목록으로</a>
+<p class="more"><a class="back bottom" href="/area/{GU_SLUG[gu]}/">{gu} 다른 매물 보기</a> · <a class="back bottom" href="/">전체 매물 목록</a></p>
 </main>
 """
         p += foot()
@@ -148,7 +249,7 @@ def build(src_root):
     open(os.path.join(ROOT, "_headers"), "w", encoding="utf-8").write(
         "/data/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n")
 
-    urls = [SITE + "/"] + [f"{SITE}/{it['no']}/" for it in data]
+    urls = [SITE + "/"] + area_urls + [f"{SITE}/{it['no']}/" for it in data]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm += "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
