@@ -64,12 +64,12 @@ HEAD = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=4">
+<link rel="stylesheet" href="/assets/style.css?v=5">
 {ld}
 </head><body>
 <header class="top"><div class="wrap top-in">
 <a class="brand" href="{home}">레아부동산</a>
-<nav><a href="/">매물 보기</a><a href="{home}/28">매수 상담</a><a href="{home}/15">매각·임대 의뢰</a><a class="tel" href="tel:{tel}">{tel}</a></nav>
+<nav><a href="/">매물 보기</a><a href="/guide/">매매 가이드</a><a href="{home}/28">매수 상담</a><a href="{home}/15">매각·임대 의뢰</a><a class="tel" href="tel:{tel}">{tel}</a></nav>
 </div></header>
 """
 
@@ -261,7 +261,43 @@ def build(src_root):
     open(os.path.join(ROOT, "_headers"), "w", encoding="utf-8").write(
         "/data/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n")
 
-    urls = [SITE + "/"] + area_urls + [f"{SITE}/{it['no']}/" for it in data]
+    # 매매 가이드
+    guides = json.load(open(os.path.join(ROOT, "tools", "guides", "guides.json"), encoding="utf-8"))
+    gdir = os.path.join(ROOT, "guide")
+    shutil.rmtree(gdir, ignore_errors=True)
+    guide_urls = [SITE + "/guide/"]
+    og = SITE + data[0]["imgs"][0]
+    gl = "".join(f'<a class="gcard" href="/guide/{g["slug"]}/"><p class="eng">GUIDE</p><h2>{e(g["h1"])}</h2><p>{e(g["lead"])}</p><span>읽어보기 →</span></a>' for g in guides)
+    gi = page_head("꼬마빌딩·건물 매매 가이드 | 레아부동산", "꼬마빌딩·근생건물 매도와 매수 과정에서 확인할 서류, 가격, 임대차, 세금과 비용을 정리한 레아부동산 매매 가이드입니다.",
+                   SITE + "/guide/", og, [crumbs([("레아부동산", HOME), ("매매 가이드", SITE + "/guide/")])])
+    gi += f"""<section class="hero"><div class="wrap"><p class="eng">GUIDE</p><h1>매매 가이드</h1>
+<p class="lead">건물을 사고팔 때 계약 전에 확인해야 할 내용을 정리했습니다.</p></div></section>
+<main class="wrap"><div class="glist">{gl}</div>{CTA}</main>
+""" + foot()
+    os.makedirs(gdir, exist_ok=True)
+    open(os.path.join(gdir, "index.html"), "w", encoding="utf-8").write(gi)
+    for g in guides:
+        url = f"{SITE}/guide/{g['slug']}/"
+        guide_urls.append(url)
+        body = open(os.path.join(ROOT, "tools", "guides", g["file"]), encoding="utf-8").read()
+        art = {"@type": "Article", "headline": g["h1"], "description": g["desc"], "datePublished": g["date"],
+               "dateModified": g["date"], "url": url, "inLanguage": "ko",
+               "author": {"@type": "Person", "name": "길준희", "jobTitle": "개업공인중개사"},
+               "publisher": {"@id": HOME + "/#agent"}, "mainEntityOfPage": url}
+        gp = page_head(g["title"] + " · 레아부동산", g["desc"], url, og,
+                       [art, crumbs([("레아부동산", HOME), ("매매 가이드", SITE + "/guide/"), (g["h1"], url)])])
+        gp += f"""<main class="wrap guide">
+<nav class="crumb" aria-label="현재 위치"><a href="/guide/">매매 가이드</a> › <span>{e(g['h1'])}</span></nav>
+<article><p class="eng">GUIDE</p><h1>{e(g['h1'])}</h1><p class="glead">{e(g['lead'])}</p>
+<p class="gmeta">레아공인중개사사무소 대표 공인중개사 길준희 · {g['date'].replace('-', '.')}</p>
+<div class="gbody">{body}</div></article>
+{CTA}
+</main>
+""" + foot()
+        os.makedirs(os.path.join(gdir, g["slug"]), exist_ok=True)
+        open(os.path.join(gdir, g["slug"], "index.html"), "w", encoding="utf-8").write(gp)
+
+    urls = [SITE + "/"] + area_urls + guide_urls + [f"{SITE}/{it['no']}/" for it in data]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm += "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
