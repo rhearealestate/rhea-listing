@@ -13,6 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.environ.get("SITE_URL", "https://listing.rhea-realty.com")
 TEL = "02-987-0077"
 HOME = "https://rhea-realty.com"
+# '비슷한 조건 매물 받기' 접수 주소(Cloudflare Worker). 비어 있으면 매수 상담 페이지로 연결
+FORM_URL = os.environ.get("FORM_URL", "https://rhea-form.fpdk4553.workers.dev/")
 
 # 지역별 매물 페이지 주소 (구 이름 → 영문 주소)
 GU_SLUG = {"강북구": "gangbuk", "도봉구": "dobong", "노원구": "nowon", "성북구": "seongbuk",
@@ -64,7 +66,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=7">
+<link rel="stylesheet" href="/assets/style.css?v=8">
 {ld}
 </head><body>
 <header class="top"><div class="wrap top-in">
@@ -108,6 +110,37 @@ CTA = f"""<section class="cta2 list"><div class="cta2-in">
 <div><h2>원하는 조건의 건물을 찾고 계신가요</h2><p>지역·용도·예산을 남기시면 공개 전 매물까지 선별해 먼저 안내합니다.</p><a href="{HOME}/28">매수 조건 등록</a></div>
 <div><h2>건물 매각을 검토 중이신가요</h2><p>실거래·주변 시세를 바탕으로 매각가와 매각 전략을 무료로 검토해 드립니다.</p><a href="{HOME}/15">매각 상담 신청</a></div>
 </div></section>"""
+
+
+def similar(it):
+    if not FORM_URL:
+        return f'''<a class="btn2" href="{HOME}/28">비슷한 조건 매물 받기</a>
+<p class="dnote">조건을 남기시면 공개 전 매물까지 대표 공인중개사가 직접 선별해 안내합니다.</p>'''
+    gu, dong = gu_dong(it["area"])
+    return f'''<button type="button" class="btn2" data-sim>비슷한 조건 매물 받기</button>
+<p class="dnote">이름과 연락처만 남기시면 이 매물과 비슷한 조건의 건물이 나올 때 먼저 연락드립니다.</p>
+<div class="sim" id="sim" hidden><div class="sim-box" role="dialog" aria-modal="true" aria-labelledby="simt">
+<button type="button" class="sim-x" data-close aria-label="닫기">×</button>
+<form id="simf" data-url="{FORM_URL}" data-no="{it['no']}" data-title="{e(it['title'])}" data-area="{e(it['area'])}" data-price="{won(it['price'])}원">
+<p class="sim-t" id="simt">비슷한 조건 매물 받기</p>
+<p class="sim-s">매물번호 {it['no']} · {e(gu)} {e(dong)} · {won(it['price'])}원<br>이 매물과 비슷한 조건의 건물이 나오면 대표 공인중개사가 직접 연락드립니다.</p>
+<label>이름<input name="name" required maxlength="30" autocomplete="name"></label>
+<label>연락처<input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+<input name="website" class="sim-hp" tabindex="-1" autocomplete="off">
+<label class="sim-ag"><input type="checkbox" name="agree" required> <span>[필수] 개인정보 수집·이용 동의 — 이름·연락처를 매물 안내 목적으로 수집하며, 안내 종료 후 1년간 보관하고 요청 시 즉시 파기합니다.</span></label>
+<button type="submit" class="sim-go">받기</button>
+<p class="sim-msg" aria-live="polite"></p>
+</form></div></div>
+<script>
+(function(){{var m=document.getElementById("sim"),f=document.getElementById("simf"),msg=f.querySelector(".sim-msg");
+document.querySelector("[data-sim]").onclick=function(){{m.hidden=false;f.name.focus();}};
+m.addEventListener("click",function(ev){{if(ev.target===m||ev.target.hasAttribute("data-close"))m.hidden=true;}});
+document.addEventListener("keydown",function(ev){{if(ev.key==="Escape")m.hidden=true;}});
+f.onsubmit=function(ev){{ev.preventDefault();var b=f.querySelector(".sim-go");b.disabled=true;msg.textContent="보내는 중입니다…";
+fetch(f.dataset.url,{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{name:f.name.value,phone:f.phone.value,website:f.website.value,agree:f.agree.checked,no:f.dataset.no,title:f.dataset.title,area:f.dataset.area,price:f.dataset.price,url:location.href}})}})
+.then(function(r){{return r.json().catch(function(){{return{{ok:false}}}})}}).then(function(j){{if(j.ok){{f.innerHTML='<p class="sim-t">접수되었습니다</p><p class="sim-s">비슷한 조건의 매물이 나오면 연락드리겠습니다.<br>급하신 문의는 02-987-0077로 전화 주세요.</p><button type="button" class="sim-go" data-close>닫기</button>';}}else{{msg.textContent=j.msg||"접수되지 않았습니다. 02-987-0077로 연락 부탁드립니다.";b.disabled=false;}}}})
+.catch(function(){{msg.textContent="접수되지 않았습니다. 02-987-0077로 연락 부탁드립니다.";b.disabled=false;}});}};}})();
+</script>'''
 
 
 def card(it):
@@ -234,8 +267,7 @@ def build(src_root):
 <p class="dprice">{won(it['price'])}<span>원</span></p>
 <ul class="sum">{lines}</ul>
 <a class="btn" href="tel:{TEL}">전화 문의하기 {TEL}</a>
-<a class="btn2" href="{HOME}/28">비슷한 조건 매물 받기</a>
-<p class="dnote">조건을 남기시면 공개 전 매물까지 대표 공인중개사가 직접 선별해 안내합니다.</p>
+{similar(it)}
 </div></div>
 <section class="intro"><h2>매물 소개</h2><p>{e(it['seo_desc'])}</p></section>
 <div class="dimgs">{details}</div>

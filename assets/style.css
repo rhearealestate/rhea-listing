@@ -135,3 +135,19 @@ body{padding-bottom:58px}
 .intro{background:none;border-left:0;border-top:1px solid var(--navy);padding:22px 0 0}
 .gbox{background:none;border-left:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
 @media(max-width:640px){.intro{padding:18px 0 0;margin:34px 0 0}}
+button.btn2{width:100%;background:#fff;cursor:pointer;font-family:inherit}
+.sim{position:fixed;inset:0;background:rgba(15,22,40,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.sim[hidden]{display:none}
+.sim-box{background:#fff;width:100%;max-width:420px;padding:30px 28px 26px;position:relative}
+.sim-x{position:absolute;top:10px;right:14px;border:0;background:none;font-size:24px;color:var(--mute);cursor:pointer}
+.sim-t{font-family:'Noto Serif KR',serif;font-size:20px;font-weight:700;color:var(--navy)}
+.sim-s{font-size:14px;color:var(--mute);line-height:1.7;margin-top:8px;word-break:keep-all}
+.sim-box label{display:block;font-size:14px;font-weight:500;margin-top:16px;color:var(--ink)}
+.sim-box label input:not([type=checkbox]){display:block;width:100%;margin-top:6px;border:1px solid var(--line);padding:12px;font-size:15px;font-family:inherit}
+.sim-box label input:focus{outline:2px solid var(--navy);outline-offset:-1px}
+.sim-ag{display:flex!important;gap:8px;align-items:flex-start;font-weight:400!important;font-size:12.5px!important;color:var(--mute)!important;line-height:1.6}
+.sim-ag input{margin-top:3px;flex:none}
+.sim-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.sim-go{display:block;width:100%;margin-top:18px;background:var(--navy);color:#fff;border:0;padding:15px;font-size:15.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.sim-go:disabled{opacity:.6}
+.sim-msg{font-size:13px;color:#b23b3b;margin-top:10px;min-height:1em}

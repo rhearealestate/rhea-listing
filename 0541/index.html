@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=7">
+<link rel="stylesheet" href="/assets/style.css?v=8">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "RealEstateAgent", "@id": "https://rhea-realty.com/#agent", "name": "레아공인중개사사무소", "alternateName": "레아부동산", "url": "https://rhea-realty.com", "telephone": "+82-2-987-0077", "address": {"@type": "PostalAddress", "streetAddress": "솔매로45길 53, 1층", "addressLocality": "강북구", "addressRegion": "서울특별시", "addressCountry": "KR"}, "areaServed": ["서울특별시 강북구", "서울특별시 도봉구", "서울특별시 노원구", "서울특별시 성북구", "서울특별시"]}, {"@type": "RealEstateListing", "@id": "https://listing.rhea-realty.com/0541/#listing", "url": "https://listing.rhea-realty.com/0541/", "name": "강북구 수유동 대기업 SSM 장기임차 근생건물 매매", "description": "강북구 수유동 화계역 생활권 지상 2층 근린생활시설 통건물 매매. 토지 171.21평, 대기업 SSM이 2035년까지 장기 임차 중인 수익형 건물로 임대차 승계 조건. 매물번호 0541.", "image": ["https://listing.rhea-realty.com/img/0541/00.jpg"], "identifier": "0541", "offers": {"@type": "Offer", "price": 4280000000, "priceCurrency": "KRW", "businessFunction": "http://purl.org/goodrelations/v1#Sell", "offeredBy": {"@id": "https://rhea-realty.com/#agent"}}, "contentLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": "서울특별시", "addressLocality": "강북구", "streetAddress": "수유동", "addressCountry": "KR"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "레아부동산", "item": "https://rhea-realty.com"}, {"@type": "ListItem", "position": 2, "name": "매물 보기", "item": "https://listing.rhea-realty.com/"}, {"@type": "ListItem", "position": 3, "name": "강북구", "item": "https://listing.rhea-realty.com/area/gangbuk/"}, {"@type": "ListItem", "position": 4, "name": "강북구 수유동 대기업 SSM 장기임차 근생건물 매매", "item": "https://listing.rhea-realty.com/0541/"}]}]}</script>
 </head><body>
 <header class="top"><div class="wrap top-in">
@@ -35,8 +35,30 @@
 <p class="dprice">42억 8,000만<span>원</span></p>
 <ul class="sum"><li>강북구 수유동 · 제2종일반주거지역</li><li>지상 1~2층 근린생활시설 통건물 · 토지 566㎡(171.21평) · 연면적 461㎡(139.45평)</li><li>매매가 42억 8,000만 원</li><li>대기업 SSM 2035년 3월까지 장기 임차 · 보증금 2억 / 월 900만 원(부가세 별도)</li><li>우이신설선 화계역 도보 약 6분 · 북동향(주출입구 기준) · 주차 3대</li></ul>
 <a class="btn" href="tel:02-987-0077">전화 문의하기 02-987-0077</a>
-<a class="btn2" href="https://rhea-realty.com/28">비슷한 조건 매물 받기</a>
-<p class="dnote">조건을 남기시면 공개 전 매물까지 대표 공인중개사가 직접 선별해 안내합니다.</p>
+<button type="button" class="btn2" data-sim>비슷한 조건 매물 받기</button>
+<p class="dnote">이름과 연락처만 남기시면 이 매물과 비슷한 조건의 건물이 나올 때 먼저 연락드립니다.</p>
+<div class="sim" id="sim" hidden><div class="sim-box" role="dialog" aria-modal="true" aria-labelledby="simt">
+<button type="button" class="sim-x" data-close aria-label="닫기">×</button>
+<form id="simf" data-url="https://rhea-form.fpdk4553.workers.dev/" data-no="0541" data-title="강북구 수유동 대기업 SSM 장기임차 근생건물 매매" data-area="강북구 수유동" data-price="42억 8,000만원">
+<p class="sim-t" id="simt">비슷한 조건 매물 받기</p>
+<p class="sim-s">매물번호 0541 · 강북구 수유동 · 42억 8,000만원<br>이 매물과 비슷한 조건의 건물이 나오면 대표 공인중개사가 직접 연락드립니다.</p>
+<label>이름<input name="name" required maxlength="30" autocomplete="name"></label>
+<label>연락처<input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+<input name="website" class="sim-hp" tabindex="-1" autocomplete="off">
+<label class="sim-ag"><input type="checkbox" name="agree" required> <span>[필수] 개인정보 수집·이용 동의 — 이름·연락처를 매물 안내 목적으로 수집하며, 안내 종료 후 1년간 보관하고 요청 시 즉시 파기합니다.</span></label>
+<button type="submit" class="sim-go">받기</button>
+<p class="sim-msg" aria-live="polite"></p>
+</form></div></div>
+<script>
+(function(){var m=document.getElementById("sim"),f=document.getElementById("simf"),msg=f.querySelector(".sim-msg");
+document.querySelector("[data-sim]").onclick=function(){m.hidden=false;f.name.focus();};
+m.addEventListener("click",function(ev){if(ev.target===m||ev.target.hasAttribute("data-close"))m.hidden=true;});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")m.hidden=true;});
+f.onsubmit=function(ev){ev.preventDefault();var b=f.querySelector(".sim-go");b.disabled=true;msg.textContent="보내는 중입니다…";
+fetch(f.dataset.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name.value,phone:f.phone.value,website:f.website.value,agree:f.agree.checked,no:f.dataset.no,title:f.dataset.title,area:f.dataset.area,price:f.dataset.price,url:location.href})})
+.then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(j){if(j.ok){f.innerHTML='<p class="sim-t">접수되었습니다</p><p class="sim-s">비슷한 조건의 매물이 나오면 연락드리겠습니다.<br>급하신 문의는 02-987-0077로 전화 주세요.</p><button type="button" class="sim-go" data-close>닫기</button>';}else{msg.textContent=j.msg||"접수되지 않았습니다. 02-987-0077로 연락 부탁드립니다.";b.disabled=false;}})
+.catch(function(){msg.textContent="접수되지 않았습니다. 02-987-0077로 연락 부탁드립니다.";b.disabled=false;});};})();
+</script>
 </div></div>
 <section class="intro"><h2>매물 소개</h2><p>강북구 수유동 화계역 생활권 지상 2층 근린생활시설 통건물 매매. 토지 171.21평, 대기업 SSM이 2035년까지 장기 임차 중인 수익형 건물로 임대차 승계 조건. 매물번호 0541.</p></section>
 <div class="dimgs"><img src="/img/0541/01.jpg" alt="강북구 수유동 대기업 SSM 장기임차 근생건물 매매 상세 1" loading="lazy"><img src="/img/0541/02.jpg" alt="강북구 수유동 대기업 SSM 장기임차 근생건물 매매 상세 2" loading="lazy"><img src="/img/0541/03.jpg" alt="강북구 수유동 대기업 SSM 장기임차 근생건물 매매 상세 3" loading="lazy"><img src="/img/0541/04.jpg" alt="강북구 수유동 대기업 SSM 장기임차 근생건물 매매 상세 4" loading="lazy"><img src="/img/0541/05.jpg" alt="강북구 수유동 대기업 SSM 장기임차 근생건물 매매 상세 5" loading="lazy"><img src="/img/0541/06.jpg" alt="강북구 수유동 대기업 SSM 장기임차 근생건물 매매 상세 6" loading="lazy"><img src="/img/0541/07.jpg" alt="강북구 수유동 대기업 SSM 장기임차 근생건물 매매 상세 7" loading="lazy"><img src="/img/0541/08.jpg" alt="강북구 수유동 대기업 SSM 장기임차 근생건물 매매 상세 8" loading="lazy"></div>
