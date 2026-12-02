@@ -160,7 +160,7 @@ def section(sec):
     if sec.get("floors"):
         h += '<ul class="ds-fl">' + "".join(
             f'<li><b>{e(f)}</b><span class="u">{e(u)}</span><span class="a">{e(a)}</span>'
-            + (f'<em class="{"own" if "매도인" in st else ""}">{e(st)}</em>' if st else "") + "</li>"
+            + (f'<em class="{"own" if ("매도인" in st or "즉시" in st or "근생" in st) else ""}">{e(st)}</em>' if st else "") + "</li>"
             for f, u, a, st in sec["floors"]) + "</ul>"
     if sec.get("box"):
         h += '<div class="ds-box">' + "".join(f"<p>{e(x)}</p>" for x in sec["box"]) + "</div>"
