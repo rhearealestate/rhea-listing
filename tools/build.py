@@ -326,7 +326,10 @@ def build(src_root):
         "/data/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n")
 
     # 매매 가이드
-    guides = json.load(open(os.path.join(ROOT, "tools", "guides", "guides.json"), encoding="utf-8"))
+    all_guides = json.load(open(os.path.join(ROOT, "tools", "guides", "guides.json"), encoding="utf-8"))
+    # draft: true 인 글은 /draft/<slug>/ 에만 만들고 목록·사이트맵에서 빼며 검색 제외(noindex) 처리 — 대표 확인용
+    guides = [g for g in all_guides if not g.get("draft")]
+    drafts = [g for g in all_guides if g.get("draft")]
     gdir = os.path.join(ROOT, "guide")
     shutil.rmtree(gdir, ignore_errors=True)
     guide_urls = [SITE + "/guide/"]
@@ -360,6 +363,24 @@ def build(src_root):
 """ + foot()
         os.makedirs(os.path.join(gdir, g["slug"]), exist_ok=True)
         open(os.path.join(gdir, g["slug"], "index.html"), "w", encoding="utf-8").write(gp)
+
+    ddir = os.path.join(ROOT, "draft")
+    shutil.rmtree(ddir, ignore_errors=True)
+    for g in drafts:
+        body = open(os.path.join(ROOT, "tools", "guides", g["file"]), encoding="utf-8").read()
+        url = f"{SITE}/draft/{g['slug']}/"
+        gp = page_head("[검토용 초안] " + g["title"], g["desc"], url, og).replace(
+            "<meta name=\"viewport\"", "<meta name=\"robots\" content=\"noindex,nofollow\">\n<meta name=\"viewport\"", 1)
+        gp += f"""<main class="wrap guide">
+<p class="gmeta" style="border:0;color:#a8885a">검토용 초안 · 공개 목록에 노출되지 않는 페이지입니다</p>
+<article><h1>{e(g['h1'])}</h1><p class="glead">{e(g['lead'])}</p>
+<p class="gmeta">레아공인중개사사무소 대표 공인중개사 길준희 · {g['date'].replace('-', '.')}</p>
+<div class="gbody">{body}</div></article>
+{CTA}
+</main>
+""" + foot()
+        os.makedirs(os.path.join(ddir, g["slug"]), exist_ok=True)
+        open(os.path.join(ddir, g["slug"], "index.html"), "w", encoding="utf-8").write(gp)
 
     urls = [SITE + "/"] + area_urls + guide_urls + [f"{SITE}/{it['no']}/" for it in data]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
