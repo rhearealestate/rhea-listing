@@ -66,7 +66,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/style.css?v=9">
 {ld}
 </head><body>
 <header class="top"><div class="wrap top-in">
@@ -141,6 +141,37 @@ fetch(f.dataset.url,{{method:"POST",headers:{{"Content-Type":"application/json"}
 .then(function(r){{return r.json().catch(function(){{return{{ok:false}}}})}}).then(function(j){{if(j.ok){{f.innerHTML='<p class="sim-t">접수되었습니다</p><p class="sim-s">비슷한 조건의 매물이 나오면 연락드리겠습니다.<br>급하신 문의는 02-987-0077로 전화 주세요.</p><button type="button" class="sim-go" data-close>닫기</button>';}}else{{msg.textContent=j.msg||"접수되지 않았습니다. 02-987-0077로 연락 부탁드립니다.";b.disabled=false;}}}})
 .catch(function(){{msg.textContent="접수되지 않았습니다. 02-987-0077로 연락 부탁드립니다.";b.disabled=false;}});}};}})();
 </script>'''
+
+
+def section(sec):
+    """상세 이미지 대신 쓰는 텍스트 섹션 (검색엔진이 읽을 수 있도록)."""
+    h = '<section class="ds">'
+    if sec.get("en"):
+        h += f'<p class="ds-en">{e(sec["en"])}</p>'
+    h += f'<h2>{e(sec["h"])}</h2>'
+    if sec.get("sub"):
+        h += f'<p class="ds-sub">{e(sec["sub"])}</p>'
+    if sec.get("stats"):
+        h += '<div class="ds-stats">' + "".join(
+            f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in sec["stats"]) + "</div>"
+    if sec.get("rows"):
+        h += '<table class="ds-tb"><tbody>' + "".join(
+            f'<tr><th scope="row">{e(k)}</th><td>{e(v)}</td></tr>' for k, v in sec["rows"]) + "</tbody></table>"
+    if sec.get("floors"):
+        h += '<ul class="ds-fl">' + "".join(
+            f'<li><b>{e(f)}</b><span class="u">{e(u)}</span><span class="a">{e(a)}</span>'
+            + (f'<em class="{"own" if "매도인" in st else ""}">{e(st)}</em>' if st else "") + "</li>"
+            for f, u, a, st in sec["floors"]) + "</ul>"
+    if sec.get("box"):
+        h += '<div class="ds-box">' + "".join(f"<p>{e(x)}</p>" for x in sec["box"]) + "</div>"
+    if sec.get("subh"):
+        h += f'<h3>{e(sec["subh"])}</h3>'
+    if sec.get("cards"):
+        h += '<div class="ds-cards">' + "".join(
+            f'<div><p class="ds-en">{e(t)}</p><h3>{e(hh)}</h3><p>{e(d)}</p></div>' for t, hh, d in sec["cards"]) + "</div>"
+    if sec.get("notes"):
+        h += '<ul class="ds-note">' + "".join(f"<li>※ {e(x)}</li>" for x in sec["notes"]) + "</ul>"
+    return h + "</section>"
 
 
 def card(it):
@@ -255,11 +286,14 @@ def build(src_root):
         p = page_head(it["seo_title"] + " · 레아부동산", it["seo_desc"] + f" 레아공인중개사사무소 {TEL}", url, SITE + it["imgs"][0],
                       [listing, crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/"), (gu, gu_url), (it["title"], url)])])
         lines = "".join(f"<li>{e(s)}</li>" for s in it["summary"])
-        details = "".join(f'<img src="{s}" alt="{e(it["title"])} 상세 {i}" loading="lazy">' for i, s in enumerate(it["imgs"][1:], 1))
+        if it.get("sections"):
+            details = '<div class="dtext">' + "".join(section(x) for x in it["sections"]) + "</div>"
+        else:
+            details = '<div class="dimgs">' + "".join(f'<img src="{s}" alt="{e(it["title"])} 상세 {i}" loading="lazy">' for i, s in enumerate(it["imgs"][1:], 1)) + "</div>"
         p += f"""<main class="wrap detail">
 <nav class="crumb" aria-label="현재 위치"><a href="/">매물 보기</a> › <a href="/area/{GU_SLUG[gu]}/">{gu}</a> › <span>매물번호 {it['no']}</span></nav>
 <div class="dtop">
-<div class="dimg"><img src="{it['imgs'][0]}" alt="{e(it['title'])}"></div>
+<div class="dimg"><img src="{it['imgs'][0]}" alt="{e(it.get('alt') or it['title'] + ' 외관')}"></div>
 <div class="dinfo">
 <p class="cno">매물번호 {it['no']} · 매매</p>
 <h1>{e(it['title'])}</h1>
@@ -270,7 +304,7 @@ def build(src_root):
 {similar(it)}
 </div></div>
 <section class="intro"><h2>매물 소개</h2><p>{e(it['seo_desc'])}</p></section>
-<div class="dimgs">{details}</div>
+{details}
 <section class="cta2"><div class="cta2-in">
 <div><h2>원하는 조건의 건물을 찾고 계신가요</h2><p>지역·용도·예산을 남기시면 공개 전 매물까지 선별해 먼저 안내합니다.</p><a href="{HOME}/28">매수 조건 등록</a></div>
 <div><h2>건물 매각을 검토 중이신가요</h2><p>실거래·주변 시세를 바탕으로 매각가와 매각 전략을 무료로 검토해 드립니다.</p><a href="{HOME}/15">매각 상담 신청</a></div>
