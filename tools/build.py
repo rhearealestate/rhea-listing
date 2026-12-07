@@ -19,7 +19,11 @@ FORM_URL = os.environ.get("FORM_URL", "https://rhea-form.fpdk4553.workers.dev/")
 # 지역별 매물 페이지 주소 (구 이름 → 영문 주소)
 GU_SLUG = {"강북구": "gangbuk", "도봉구": "dobong", "노원구": "nowon", "성북구": "seongbuk",
            "종로구": "jongno", "성동구": "seongdong", "중구": "junggu", "동대문구": "dongdaemun",
-           "마포구": "mapo", "용산구": "yongsan", "강남구": "gangnam", "서초구": "seocho"}
+           "마포구": "mapo", "용산구": "yongsan", "강남구": "gangnam", "서초구": "seocho",
+           "의정부시": "uijeongbu"}
+
+# 서울 밖 시·군 → 시도 이름 (여기 없으면 서울특별시로 표시)
+SIDO = {"의정부시": "경기도"}
 
 AGENT = {
     "@type": "RealEstateAgent",
@@ -223,10 +227,11 @@ def build(src_root):
     groups = {}
     for it in data:
         groups.setdefault(gu_dong(it["area"])[0], []).append(it)
-    gu_names = "·".join(g.replace("구", "") for g in groups)
+    gu_names = "·".join(g.replace("구", "") for g in groups if g not in SIDO)
+    out_names = "".join("·" + SIDO[g].replace("도", "") + " " + g.replace("시", "") for g in groups if g in SIDO)
 
     index = page_head("빌딩·꼬마빌딩·건물 매매 매물 | 레아부동산 (강북·도봉·노원·성북)",
-                      f"레아부동산이 중개하는 서울 {gu_names} 빌딩·꼬마빌딩·상가주택·근생건물 통매매 매물 {len(data)}건. 매물별 대지·연면적·층수·매매가와 현장 사진을 확인하세요.",
+                      f"레아부동산이 중개하는 서울 {gu_names}{out_names} 빌딩·꼬마빌딩·상가주택·근생건물 매매 매물 {len(data)}건. 매물별 대지·연면적·층수·매매가와 현장 사진을 확인하세요.",
                       SITE + "/", SITE + data[0]["imgs"][0],
                       [crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/")]), item_list(data)])
     index += f"""<section class="hero"><div class="wrap">
@@ -249,7 +254,7 @@ def build(src_root):
         dongs = list(dict.fromkeys(gu_dong(it["area"])[1] for it in items if gu_dong(it["area"])[1]))
         dong_txt = "·".join(dongs)
         p = page_head(f"{gu} 빌딩·건물 매매 매물 {len(items)}건 | 레아부동산",
-                      f"서울 {gu}({dong_txt}) 빌딩·꼬마빌딩·근생건물·상가주택 매매 매물 {len(items)}건. 레아공인중개사사무소가 중개하는 매물의 매매가·대지·연면적을 확인하세요.",
+                      f"{SIDO.get(gu, '서울').replace('경기도', '경기')} {gu}({dong_txt}) 빌딩·꼬마빌딩·근생건물·상가주택 매매 매물 {len(items)}건. 레아공인중개사사무소가 중개하는 매물의 매매가·대지·연면적을 확인하세요.",
                       url, SITE + items[0]["imgs"][0],
                       [crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/"), (gu, url)]), item_list(items)])
         p += f"""<section class="hero"><div class="wrap">
@@ -282,7 +287,7 @@ def build(src_root):
             "offers": {"@type": "Offer", "price": it["price"] * 10000, "priceCurrency": "KRW",
                        "businessFunction": "http://purl.org/goodrelations/v1#Sell",
                        "offeredBy": {"@id": HOME + "/#agent"}},
-            "contentLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": "서울특별시",
+            "contentLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": SIDO.get(gu, "서울특별시"),
                                 "addressLocality": gu, "streetAddress": dong, "addressCountry": "KR"}},
         }
         p = page_head(it["seo_title"] + " · 레아부동산", it["seo_desc"] + f" 레아공인중개사사무소 {TEL}", url, SITE + it["imgs"][0],
