@@ -226,12 +226,12 @@ def build(src_root):
     gu_names = "·".join(g.replace("구", "") for g in groups)
 
     index = page_head("빌딩·꼬마빌딩·건물 매매 매물 | 레아부동산 (강북·도봉·노원·성북)",
-                      f"레아부동산이 직접 확인한 서울 {gu_names} 빌딩·꼬마빌딩·상가주택·근생건물 통매매 매물 {len(data)}건. 매물별 대지·연면적·층수·매매가와 현장 사진을 확인하세요.",
+                      f"레아부동산이 중개하는 서울 {gu_names} 빌딩·꼬마빌딩·상가주택·근생건물 통매매 매물 {len(data)}건. 매물별 대지·연면적·층수·매매가와 현장 사진을 확인하세요.",
                       SITE + "/", SITE + data[0]["imgs"][0],
                       [crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/")]), item_list(data)])
     index += f"""<section class="hero"><div class="wrap">
 <h1>매물 보기</h1>
-<p class="lead">레아부동산이 직접 확인한 건물 매매 매물입니다. 상세 조건과 현장 안내는 전화로 문의해 주세요.</p>
+<p class="lead">레아부동산이 중개하는 건물 매매 매물입니다. 상세 조건과 현장 안내는 전화로 문의해 주세요.</p>
 </div></section>
 <main class="wrap">{area_nav(groups)}<p class="count">총 {len(data)}건</p><div class="grid">
 {''.join(card(it) for it in data)}
@@ -249,7 +249,7 @@ def build(src_root):
         dongs = list(dict.fromkeys(gu_dong(it["area"])[1] for it in items if gu_dong(it["area"])[1]))
         dong_txt = "·".join(dongs)
         p = page_head(f"{gu} 빌딩·건물 매매 매물 {len(items)}건 | 레아부동산",
-                      f"서울 {gu}({dong_txt}) 빌딩·꼬마빌딩·근생건물·상가주택 매매 매물 {len(items)}건. 레아공인중개사사무소가 직접 확인한 매물의 매매가·대지·연면적을 확인하세요.",
+                      f"서울 {gu}({dong_txt}) 빌딩·꼬마빌딩·근생건물·상가주택 매매 매물 {len(items)}건. 레아공인중개사사무소가 중개하는 매물의 매매가·대지·연면적을 확인하세요.",
                       url, SITE + items[0]["imgs"][0],
                       [crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/"), (gu, url)]), item_list(items)])
         p += f"""<section class="hero"><div class="wrap">
