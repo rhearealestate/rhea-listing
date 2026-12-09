@@ -186,3 +186,5 @@ button.btn2{width:100%;background:#fff;cursor:pointer;font-family:inherit}
 .ds-note li{font-size:13px;color:var(--mute);line-height:1.8;word-break:keep-all}
 .intro+.dtext{margin-top:20px}
 @media(max-width:640px){.ds{padding:36px 0 4px}.ds h2{font-size:23px}.ds-tb{font-size:14px}.ds-tb th{width:96px;padding:12px 10px}.ds-tb td{padding:12px 10px}.ds-stats{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.ds-stats div{padding:18px 6px}.ds-stats b{font-size:18px}.ds-stats span{font-size:12px}.ds-fl li{flex-wrap:wrap;gap:6px 12px;font-size:14px}.ds-fl .u{flex-basis:calc(100% - 64px)}.ds-fl .a{margin-left:64px}.ds-box{padding:20px;font-size:14.5px}.ds-cards div{padding:20px}}
+
+.area-sum{padding-top:8px}.area-sum h2{margin-top:30px;margin-bottom:8px}.area-sum p{margin-top:10px}.area-sum ul{margin:10px 0 0 18px}.area-sum .gtable a{color:var(--navy);text-decoration:underline}

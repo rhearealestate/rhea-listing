@@ -5,6 +5,7 @@ listings.json을 읽어 index.html, 매물별 상세 페이지, sitemap.xml을 �
 """
 import html
 import json
+import re
 import os
 import shutil
 import sys
@@ -70,7 +71,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=10">
+<link rel="stylesheet" href="/assets/style.css?v=11">
 {ld}
 </head><body>
 <header class="top"><div class="wrap top-in">
@@ -189,6 +190,57 @@ def card(it):
 <p class="csub">{e(it['sub'])}</p></div></a>"""
 
 
+# 구별 소개 (교통·주요 도로 등 변하지 않는 사실만)
+GU_INFO = {
+    "강북구": "지하철 4호선(미아·미아사거리·수유역)과 우이신설선이 지나고, 도봉로·삼양로·솔샘로를 따라 근린생활시설 건물이 이어지는 지역입니다.",
+    "도봉구": "지하철 1호선·4호선(창동·쌍문·방학·도봉역 등)이 지나고, 도봉로와 노해로를 따라 근린생활시설 건물과 상가주택이 이어지는 지역입니다.",
+    "성북구": "지하철 4호선·6호선과 우이신설선이 지나는 지역으로, 역 주변 대로변과 주거지 사이에 근린생활시설 건물이 분포합니다.",
+    "성동구": "지하철 2·3·5호선과 수인분당선이 지나는 지역으로, 성수동·금호동 등 주거지와 상업지가 섞인 동네에 근린생활시설 건물이 분포합니다.",
+    "종로구": "서울 도심 업무·상업지역으로, 종로 대로변을 따라 중대형 업무용 빌딩이 이어지는 지역입니다.",
+    "의정부시": "경기 북부 중심 도시로, 경전철과 1호선 역세권을 중심으로 상가 건물이 분포합니다.",
+}
+
+LAND_RE = re.compile(r"(?:대지|토지)\s*([\d,]+(?:\.\d+)?)㎡")
+
+
+def land_m2(it):
+    for s in it.get("summary", []) + [it.get("sub", "")]:
+        m = LAND_RE.search(s)
+        if m:
+            return float(m.group(1).replace(",", ""))
+    return None
+
+
+def area_summary(gu, items, guides):
+    rows = []
+    for dong in dict.fromkeys(gu_dong(it["area"])[1] or "기타" for it in items):
+        its = [it for it in items if (gu_dong(it["area"])[1] or "기타") == dong]
+        ps = sorted(it["price"] for it in its)
+        rng = won(ps[0]) if len(ps) == 1 else f"{won(ps[0])}~{won(ps[-1])}"
+        links = " · ".join(f'<a href="/{it["no"]}/">{it["no"]}</a>' for it in its)
+        rows.append(f"<tr><td>{e(dong)}</td><td>{len(its)}건</td><td>{rng}원</td><td>{links}</td></tr>")
+    per = [it["price"] / (land_m2(it) / 3.3058) for it in items if land_m2(it) and it.get("type") != "구분상가"]
+    per_txt = ""
+    if len(per) >= 2:
+        per_txt = f"<p>대지면적이 표시된 매물 {len(per)}건의 호가 기준 대지 3.3㎡당 금액은 {won(round(min(per)))}~{won(round(max(per)))}원입니다. 실거래가가 아닌 매도인 제시 가격 기준이며 건물값이 포함된 금액입니다.</p>"
+    rel = [g for g in guides if gu in g["title"] + g["desc"] or any(dg in g["title"] for dg in (gu_dong(it["area"])[1] for it in items) if dg)]
+    rel_txt = ""
+    if rel:
+        rel_txt = "<h2>함께 보면 좋은 지역 자료</h2><ul>" + "".join(f'<li><a href="/guide/{g["slug"]}/">{e(g["h1"])}</a></li>' for g in rel) + "</ul>"
+    info = GU_INFO.get(gu, "")
+    return f"""<section class="wrap guide area-sum"><article>
+<h2>{gu} 건물 매매 매물 요약</h2>
+{f"<p>{e(info)}</p>" if info else ""}
+<p>레아부동산이 현재 중개하는 {gu} 매물은 {len(items)}건입니다. 동별 매물과 매매가 범위는 아래와 같습니다.</p>
+<div class="gtable"><table><thead><tr><th>동</th><th>매물 수</th><th>매매가 범위</th><th>매물번호</th></tr></thead><tbody>
+{''.join(rows)}
+</tbody></table></div>
+{per_txt}
+{rel_txt}
+</article></section>
+"""
+
+
 def area_nav(groups, current=None):
     links = [f'<a href="/"{" class=on" if current is None else ""}>전체</a>']
     for gu, items in groups.items():
@@ -245,12 +297,16 @@ def build(src_root):
     index += foot()
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(index)
 
+    pub_guides = [g for g in json.load(open(os.path.join(ROOT, "tools", "guides", "guides.json"), encoding="utf-8")) if not g.get("draft")]
+    today = __import__("datetime").date.today().isoformat()
+    lastmod = {SITE + "/": max(it.get("date", today) for it in data)}
     # 지역(구)별 매물 페이지
     area_urls = []
     shutil.rmtree(os.path.join(ROOT, "area"), ignore_errors=True)
     for gu, items in groups.items():
         url = f"{SITE}/area/{GU_SLUG[gu]}/"
         area_urls.append(url)
+        lastmod[url] = max(it.get("date", today) for it in items)
         dongs = list(dict.fromkeys(gu_dong(it["area"])[1] for it in items if gu_dong(it["area"])[1]))
         dong_txt = "·".join(dongs)
         p = page_head(f"{gu} 빌딩·건물 매매 매물 {len(items)}건 | 레아부동산",
@@ -263,7 +319,8 @@ def build(src_root):
 </div></section>
 <main class="wrap">{area_nav(groups, gu)}<p class="count">{gu} {len(items)}건</p><div class="grid">
 {''.join(card(it) for it in items)}
-</div>{CTA}</main>
+</div></main>
+{area_summary(gu, items, pub_guides)}<div class="wrap">{CTA}</div>
 """
         p += foot()
         d = os.path.join(ROOT, "area", GU_SLUG[gu])
@@ -391,7 +448,13 @@ def build(src_root):
 
     urls = [SITE + "/"] + area_urls + guide_urls + [f"{SITE}/{it['no']}/" for it in data]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sm += "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
+    for it in data:
+        lastmod[f"{SITE}/{it['no']}/"] = it.get("date", today)
+    for g in guides:
+        lastmod[f"{SITE}/guide/{g['slug']}/"] = g.get("date", today)
+    if guides:
+        lastmod[SITE + "/guide/"] = max(g.get("date", today) for g in guides)
+    sm += "".join(f"<url><loc>{u}</loc>" + (f"<lastmod>{lastmod[u]}</lastmod>" if u in lastmod else "") + "</url>\n" for u in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
     open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 
