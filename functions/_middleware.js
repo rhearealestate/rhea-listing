@@ -9,7 +9,17 @@ const FRESH = ["/area/mapo"];
 
 const GONE = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>광고가 종료된 매물 | 레아부동산</title></head><body style="font-family:sans-serif;text-align:center;padding:120px 20px;color:#1b2a41"><p style="font-size:20px">광고가 종료된 매물입니다.</p><p><a href="/" style="color:#1b2a41">전체 매물 보기</a></p></body></html>`;
 
-export async function onRequest({ request, next }) {
+// 관리 화면에서 '게시 내림'한 매물번호 목록(build.py가 data/removed.json으로 만든다)
+async function hiddenList(env, url) {
+  try {
+    const r = await env.ASSETS.fetch(new URL("/data/removed.json", url.origin));
+    return r.ok ? await r.json() : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+export async function onRequest({ request, next, env }) {
   const url = new URL(request.url);
   if (url.hostname === "rhea-listing.pages.dev") {
     url.hostname = NEW_HOST;
@@ -18,7 +28,7 @@ export async function onRequest({ request, next }) {
     return Response.redirect(url.toString(), 301);
   }
   const m = url.pathname.match(/^\/(?:img\/)?(\d{4})(?:\/|$)/);
-  if (m && REMOVED.includes(m[1])) {
+  if (m && (REMOVED.includes(m[1]) || (await hiddenList(env, url)).includes(m[1]))) {
     return new Response(GONE, {
       status: 410,
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },

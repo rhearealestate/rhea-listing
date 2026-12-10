@@ -260,7 +260,14 @@ def foot():
 
 
 def build(src_root):
-    data = json.load(open(os.path.join(ROOT, "tools", "listings.json"), encoding="utf-8"))
+    all_items = json.load(open(os.path.join(ROOT, "tools", "listings.json"), encoding="utf-8"))
+    # "hidden": true 인 매물은 게시 내림 — 페이지·목록·사이트맵에서 빼고, 사진(img/번호)은 다시 올릴 때를 위해 남긴다.
+    hidden = [it["no"] for it in all_items if it.get("hidden")]
+    data = [it for it in all_items if not it.get("hidden")]
+    for no in hidden:
+        shutil.rmtree(os.path.join(ROOT, no), ignore_errors=True)
+    os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
+    json.dump(hidden, open(os.path.join(ROOT, "data", "removed.json"), "w", encoding="utf-8"))
     for item in data:
         no = item["no"]
         out_dir = os.path.join(ROOT, "img", no)
@@ -351,7 +358,7 @@ def build(src_root):
                       [listing, crumbs([("레아부동산", HOME), ("매물 보기", SITE + "/"), (gu, gu_url), (it["title"], url)])])
         lines = "".join(f"<li>{e(s)}</li>" for s in it["summary"])
         if it.get("sections"):
-            details = '<div class="dtext">' + "".join(section(x) for x in it["sections"]) + "</div>"
+            details = '<div class="dtext">' + "".join(section(x) for x in it["sections"] if not x.get("hidden")) + "</div>"
         else:
             details = '<div class="dimgs">' + "".join(f'<img src="{s}" alt="{e(it["title"])} 상세 {i}" loading="lazy">' for i, s in enumerate(it["imgs"][1:], 1)) + "</div>"
         p += f"""<main class="wrap detail">
@@ -456,7 +463,7 @@ def build(src_root):
         lastmod[SITE + "/guide/"] = max(g.get("date", today) for g in guides)
     sm += "".join(f"<url><loc>{u}</loc>" + (f"<lastmod>{lastmod[u]}</lastmod>" if u in lastmod else "") + "</url>\n" for u in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
-    open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {SITE}/sitemap.xml\n")
 
 
 if __name__ == "__main__":

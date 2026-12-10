@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>매물 관리 | 레아부동산</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#16213d;--gold:#a8885a;--gold2:#c9a86e;--line:#e3ded4;--ink:#2b2f3a;--mute:#6b7180;--bg:#f6f4ef;--red:#a3402f;--green:#3d6b4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:var(--bg);font-size:15px;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+.top{background:var(--navy);color:#fff}
+.top-in{max-width:960px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:'Noto Serif KR',serif;font-size:19px;letter-spacing:1px}
+.brand small{font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--gold2);margin-left:10px;letter-spacing:0}
+.top a,.top button{background:none;border:0;color:#cfd4de;font-size:13.5px;cursor:pointer;text-decoration:none;margin-left:16px}
+main{max-width:960px;margin:0 auto;padding:28px 20px 80px}
+h1{font-family:'Noto Serif KR',serif;color:var(--navy);font-size:24px}
+.note{color:var(--mute);font-size:13.5px;line-height:1.7;margin-top:8px}
+.box{background:#fff;border:1px solid var(--line);padding:24px;margin-top:20px}
+label{display:block;font-size:13.5px;font-weight:500;color:var(--navy);margin-top:16px}
+label:first-child{margin-top:0}
+input[type=text],input[type=password],input[type=number],textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #cfc8ba;background:#fff;border-radius:2px}
+textarea{resize:vertical;min-height:46px;line-height:1.55}
+input:focus,textarea:focus{outline:2px solid var(--gold2);border-color:var(--gold2)}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;padding:11px 20px;font-weight:700;cursor:pointer;border-radius:2px;font-size:14px}
+.btn.gold{background:var(--gold)}
+.btn.line{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.btn.red{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{padding:7px 12px;font-size:13px;font-weight:500}
+.msg{margin-top:14px;font-size:14px;line-height:1.6}
+.msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.bar input{max-width:260px;margin:0}
+.tabs{display:flex;gap:6px}
+.tabs button{border:1px solid var(--line);background:#fff;padding:7px 14px;cursor:pointer;font-size:13.5px;border-radius:2px}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.list{margin-top:16px;display:grid;gap:10px}
+.row{background:#fff;border:1px solid var(--line);display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;padding:12px 16px}
+.row img{width:76px;height:76px;object-fit:cover;background:#eee}
+.row .no{font-size:12.5px;color:var(--gold)}
+.row .t{font-weight:700;margin-top:3px;line-height:1.45}
+.row .p{font-family:'Noto Serif KR',serif;color:var(--navy);font-weight:700;margin-top:4px}
+.row .acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.badge{display:inline-block;font-size:11.5px;padding:2px 7px;border-radius:2px;margin-left:6px;vertical-align:1px}
+.badge.on{background:#e4eee7;color:var(--green)} .badge.off{background:#f3e3df;color:var(--red)} .badge.warn{background:#f4ecdc;color:#8a6a2e}
+.row.off{opacity:.72}
+.ed h2{font-family:'Noto Serif KR',serif;color:var(--navy);font-size:20px}
+.ed h3{font-size:15px;color:var(--navy);margin-top:26px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.price{display:flex;gap:8px;align-items:center;margin-top:6px}
+.price input{width:110px;margin:0}
+.price b{font-family:'Noto Serif KR',serif;color:var(--navy);margin-left:8px}
+.ln{display:flex;gap:6px;align-items:flex-start;margin-top:6px}
+.ln textarea{margin:0}
+.x{border:1px solid var(--line);background:#fff;width:34px;height:34px;flex:none;cursor:pointer;color:var(--mute);border-radius:2px}
+.secs{margin-top:8px}
+.sec{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.sec input{margin-top:4px}
+.sec .pv{color:var(--mute);font-size:12.5px;margin-top:3px;line-height:1.55}
+.alert{background:#fbf5e8;border:1px solid #e8d7b2;padding:14px 16px;font-size:13.5px;line-height:1.7;margin-top:14px}
+.chg{font-size:13px;line-height:1.7;margin-top:8px}
+.chg li{margin-left:18px}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:26px;flex-wrap:wrap}
+.status{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;font-size:14px;border-radius:3px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:92%;text-align:center}
+@media(max-width:640px){.row{grid-template-columns:60px 1fr}.row img{width:60px;height:60px}.row .acts{grid-column:1/-1;flex-direction:row}.row .acts .btn{flex:1}}
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+<span class="brand">레아부동산<small>매물 관리</small></span>
+<span><a href="/" target="_blank" rel="noopener">사이트 보기</a><button id="logout" hidden>로그아웃</button></span>
+</div></header>
+<main id="app"></main>
+<div class="status" id="status" hidden></div>
+<script>
+(function () {
+  var OWNER = "rhearealestate", REPO = "rhea-listing", PATH = "tools/listings.json";
+  var API = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/" + PATH;
+  var app = document.getElementById("app");
+  var token = null, data = null, sha = null, filter = "all", query = "";
+
+  // ---------- 저장소(브라우저) ----------
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ---------- 금액 ----------
+  function won(m) {
+    var e = Math.floor(m / 10000), r = m % 10000, f = function (n) { return n.toLocaleString("ko-KR"); };
+    if (e && r) return f(e) + "억 " + f(r) + "만";
+    if (e) return f(e) + "억";
+    return f(r) + "만";
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  // 옛 가격이 문장에 쓰인 여러 모양(19억 8,000만 / 19억8,000만 / 19.8억 / 19억 8천)을 새 가격으로 바꿔 준다.
+  function priceForms(oldP, newP) {
+    var forms = [], oe = Math.floor(oldP / 10000), or = oldP % 10000, ne = Math.floor(newP / 10000), nr = newP % 10000;
+    forms.push([won(oldP), won(newP)]);
+    if (oe && or) forms.push([won(oldP).replace(" ", ""), won(newP)]);
+    var dec = function (p) { return p % 10000 === 0 ? null : (p % 1000 === 0 ? (p / 10000).toString() + "억" : null); };
+    if (dec(oldP)) forms.push([dec(oldP), dec(newP) || won(newP)]);
+    if (oe && or && or % 1000 === 0) forms.push([oe.toLocaleString("ko-KR") + "억 " + (or / 1000) + "천", (ne && nr && nr % 1000 === 0) ? ne.toLocaleString("ko-KR") + "억 " + (nr / 1000) + "천" : won(newP)]);
+    return forms;
+  }
+  function replacePrice(str, forms) {
+    var out = str, n = 0;
+    forms.forEach(function (f) {
+      // 앞뒤로 다른 숫자가 붙어 있으면(예: 112억, 19억 8,000만의 '19억') 건드리지 않는다
+      var re = new RegExp("(^|[^\\d.,])" + reEsc(f[0]) + "(?![\\d,]|\\s?[\\d,]+만|\\s?\\d천)", "g");
+      out = out.replace(re, function (m, pre) { n++; return pre + f[1]; });
+    });
+    return { text: out, n: n };
+  }
+  function walkStrings(o, fn) {
+    if (typeof o === "string") return fn(o);
+    if (Array.isArray(o)) return o.map(function (x) { return walkStrings(x, fn); });
+    if (o && typeof o === "object") { var r = {}; Object.keys(o).forEach(function (k) { r[k] = k === "hidden" ? o[k] : walkStrings(o[k], fn); }); return r; }
+    return o;
+  }
+  var CALC = /평당가|수익률|실투자|단순 환산|공시지가 총액|\d억 원 구성|매매가 [−-]/;
+  // 물건 개요·매물 정보(표시·광고 명시사항)는 숨길 수 없다
+  function locked(s) { return s.en === "INFORMATION" || s.en === "OVERVIEW"; }
+  function isCalc(s) { return !locked(s) && CALC.test(secText(s)); }
+  function secText(s) { var t = []; walkStrings(s, function (x) { t.push(x); return x; }); return t.join(" "); }
+
+  // ---------- GitHub ----------
+  function b64decode(s) { var bin = atob(s.replace(/\s/g, "")), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
+  function b64encode(s) { var u = new TextEncoder().encode(s), bin = ""; for (var i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(bin); }
+  function gh(method, body) {
+    return fetch(API + (method === "GET" ? "?ref=main&t=" + Date.now() : ""), {
+      method: method, cache: "no-store",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.message || ("HTTP " + r.status)); e.status = r.status; throw e; } return j; });
+    });
+  }
+  function fetchData() {
+    return gh("GET").then(function (j) { sha = j.sha; data = JSON.parse(b64decode(j.content)); });
+  }
+  function commit(msg) {
+    return gh("PUT", { message: msg, content: b64encode(JSON.stringify(data, null, 2)), sha: sha, branch: "main" })
+      .then(function (j) { sha = j.content.sha; });
+  }
+  function errText(e) {
+    if (e.status === 401) return "로그인 키가 맞지 않거나 기간이 끝났습니다. 로그아웃 후 새 키로 다시 들어와 주세요.";
+    if (e.status === 403 || e.status === 404) return "이 키에는 매물 저장소 권한이 없습니다. 키를 만들 때 rhea-listing 저장소와 Contents '읽기·쓰기'를 선택했는지 확인해 주세요.";
+    if (e.status === 409 || e.status === 422) return "그 사이 다른 곳(Claude 작업 등)에서 매물이 수정됐습니다. 새로고침한 뒤 다시 해 주세요.";
+    return "처리하지 못했습니다: " + e.message;
+  }
+
+  // ---------- 반영 확인 ----------
+  var statusEl = document.getElementById("status"), pollTimer = null;
+  function status(t) { statusEl.hidden = !t; statusEl.textContent = t || ""; }
+  function watch(no, check) {
+    clearTimeout(pollTimer);
+    var start = Date.now();
+    status("저장했습니다. 사이트 반영 중… (보통 2~5분)");
+    (function tick() {
+      Promise.all([
+        fetch("/data/listings.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }),
+        fetch("/data/removed.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      ]).then(function (res) {
+        var item = res[0].items.filter(function (x) { return x.no === no; })[0];
+        if (check(item, res[1])) { status("매물번호 " + no + " 사이트 반영 완료"); pollTimer = setTimeout(function () { status(""); }, 6000); return; }
+        if (Date.now() - start > 10 * 60 * 1000) { status("10분이 지나도 반영이 확인되지 않습니다. 잠시 뒤 사이트를 직접 확인해 주세요."); return; }
+        pollTimer = setTimeout(tick, 15000);
+      }).catch(function () { pollTimer = setTimeout(tick, 15000); });
+    })();
+  }
+
+  // ---------- 화면: 로그인 ----------
+  function loginView(err) {
+    document.getElementById("logout").hidden = true;
+    app.innerHTML = '<h1>매물 관리</h1><p class="note">Claude가 바로 작업하기 어려울 때 매물 게시·내림, 가격, 간단한 문구를 직접 고치는 화면입니다.</p>' +
+      '<div class="box"><label for="tk">GitHub 접근 키</label><input type="password" id="tk" placeholder="github_pat_로 시작하는 키" autocomplete="off">' +
+      '<p class="note">처음 한 번만 넣으면 이 기기·브라우저에 기억됩니다. 키 만드는 방법은 사용법 안내를 참고해 주세요.</p>' +
+      '<div class="bar"><button class="btn" id="go">들어가기</button></div><p class="msg err" id="lm">' + (err ? esc(err) : "") + '</p></div>';
+    var go = document.getElementById("go"), tk = document.getElementById("tk");
+    tk.onkeydown = function (e) { if (e.key === "Enter") go.click(); };
+    go.onclick = function () {
+      var v = tk.value.trim(); if (!v) return;
+      token = v; go.disabled = true; document.getElementById("lm").textContent = "확인 중…";
+      fetchData().then(function () { store("rhea_admin_token", token); listView(); })
+        .catch(function (e) { token = null; go.disabled = false; document.getElementById("lm").textContent = errText(e); });
+    };
+  }
+
+  // ---------- 화면: 목록 ----------
+  function listView() {
+    document.getElementById("logout").hidden = false;
+    var on = data.filter(function (x) { return !x.hidden; }).length, off = data.length - on;
+    app.innerHTML = '<h1>매물 관리</h1><p class="note">게시 중 ' + on + '건 · 내림 ' + off + '건. 저장하면 2~5분 뒤 사이트와 홈페이지 신규 매물 칸에 반영됩니다.</p>' +
+      '<div class="bar"><div class="tabs"><button data-f="all">전체</button><button data-f="on">게시 중</button><button data-f="off">내림</button></div>' +
+      '<input type="text" id="q" placeholder="매물번호·지역·제목 검색" value="' + esc(query) + '"></div><div class="list" id="list"></div>';
+    app.querySelectorAll("[data-f]").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.f === filter);
+      b.onclick = function () { filter = b.dataset.f; listView(); };
+    });
+    var q = document.getElementById("q");
+    q.oninput = function () { query = q.value; renderRows(); };
+    renderRows();
+  }
+  function renderRows() {
+    var ql = query.trim().toLowerCase();
+    var rows = data.filter(function (x) {
+      if (filter === "on" && x.hidden) return false;
+      if (filter === "off" && !x.hidden) return false;
+      return !ql || (x.no + " " + x.area + " " + x.title).toLowerCase().indexOf(ql) >= 0;
+    });
+    var list = document.getElementById("list");
+    list.innerHTML = rows.map(function (x) {
+      return '<div class="row' + (x.hidden ? " off" : "") + '"><img src="/img/' + x.no + '/00.jpg" alt="" loading="lazy">' +
+        '<div><p class="no">매물번호 ' + x.no + ' · ' + esc(x.area) +
+        (x.hidden ? '<span class="badge off">내림</span>' : '<span class="badge on">게시 중</span>') +
+        (x.price_review_from ? '<span class="badge warn">가격 변경 · Claude 점검 전</span>' : "") + '</p>' +
+        '<p class="t">' + esc(x.title) + '</p><p class="p">' + won(x.price) + '원</p></div>' +
+        '<div class="acts"><button class="btn sm line" data-ed="' + x.no + '">수정</button>' +
+        (x.hidden ? '<button class="btn sm gold" data-pub="' + x.no + '">다시 게시</button>' : '<button class="btn sm red" data-hide="' + x.no + '">게시 내림</button>') + '</div></div>';
+    }).join("") || '<p class="note">해당하는 매물이 없습니다.</p>';
+    list.querySelectorAll("[data-ed]").forEach(function (b) { b.onclick = function () { editView(b.dataset.ed); }; });
+    list.querySelectorAll("[data-hide]").forEach(function (b) { b.onclick = function () { toggle(b.dataset.hide, true, b); }; });
+    list.querySelectorAll("[data-pub]").forEach(function (b) { b.onclick = function () { toggle(b.dataset.pub, false, b); }; });
+  }
+  function find(no) { return data.filter(function (x) { return x.no === no; })[0]; }
+
+  function toggle(no, hide, btn) {
+    var it = find(no);
+    var ask = hide ? "매물번호 " + no + "\n" + it.title + "\n\n이 매물을 사이트에서 내릴까요?\n(사진과 내용은 남아 있어 '다시 게시'로 언제든 되살릴 수 있습니다)"
+                   : "매물번호 " + no + "\n" + it.title + "\n\n이 매물을 다시 게시할까요?\n(가격·명시사항이 지금도 맞는지 먼저 확인해 주세요)";
+    if (!confirm(ask)) return;
+    btn.disabled = true;
+    fetchData().then(function () {
+      it = find(no);
+      if (hide) { it.hidden = true; it.hidden_at = new Date().toISOString().slice(0, 10); }
+      else { delete it.hidden; delete it.hidden_at; }
+      return commit((hide ? "관리화면: 매물 " + no + " 게시 내림" : "관리화면: 매물 " + no + " 다시 게시") + " (" + it.title + ")");
+    }).then(function () {
+      listView();
+      watch(no, function (item, removed) { return hide ? (!item && removed.indexOf(no) >= 0) : (!!item && removed.indexOf(no) < 0); });
+    }).catch(function (e) { btn.disabled = false; alert(errText(e)); });
+  }
+
+  // ---------- 화면: 수정 ----------
+  function editView(no) {
+    var it = JSON.parse(JSON.stringify(find(no)));
+    var orig = find(no);
+    var e0 = Math.floor(it.price / 10000), m0 = it.price % 10000;
+    var secs = (it.sections || []);
+    app.innerHTML = '<div class="ed"><p class="note"><a href="#" id="back">← 목록으로</a></p>' +
+      '<h2 style="margin-top:10px">매물번호 ' + no + ' 수정</h2>' +
+      '<div class="box">' +
+      '<label>매매가</label><div class="price"><input type="number" id="pe" min="0" value="' + e0 + '"> 억 <input type="number" id="pm" min="0" max="9999" step="100" value="' + m0 + '"> 만 원 <b id="pv"></b></div>' +
+      '<div id="pnote"></div>' +
+      '<label for="ti">제목</label><input type="text" id="ti" value="' + esc(it.title) + '">' +
+      '<label for="su">제목 아래 한 줄</label><input type="text" id="su" value="' + esc(it.sub) + '">' +
+      '<h3>요약 (가격 아래 목록)</h3><div id="sm"></div><div class="bar" style="margin-top:10px"><button class="btn sm line" id="addl">+ 줄 추가</button></div>' +
+      (secs.length ? '<h3>상세 섹션 표시</h3><p class="note">체크를 끄면 그 섹션만 사이트에서 숨겨집니다(내용은 지워지지 않음).</p><div class="secs" id="secs"></div>' : "") +
+      '<div id="chg"></div>' +
+      '<div class="foot"><button class="btn line" id="cancel">취소</button><button class="btn" id="save">저장</button></div><p class="msg" id="em"></p>' +
+      '</div></div>';
+    var sm = document.getElementById("sm");
+    function addLine(v) {
+      var d = document.createElement("div"); d.className = "ln";
+      d.innerHTML = '<textarea rows="1"></textarea><button class="x" title="이 줄 삭제">×</button>';
+      d.querySelector("textarea").value = v;
+      d.querySelector(".x").onclick = function () { d.remove(); };
+      sm.appendChild(d);
+    }
+    it.summary.forEach(addLine);
+    document.getElementById("addl").onclick = function () { addLine(""); };
+
+    var secBox = document.getElementById("secs"), secHide = secs.map(function (s) { return !!s.hidden; });
+    function drawSecs(newP) {
+      if (!secBox) return;
+      secBox.innerHTML = secs.map(function (s, i) {
+        var calc = newP !== orig.price && isCalc(s), lk = locked(s);
+        return '<div class="sec"><input type="checkbox" id="s' + i + '"' + (secHide[i] ? "" : " checked") + (lk ? " disabled" : "") + '><div><label for="s' + i + '" style="margin:0">' +
+          esc(s.h) + (lk ? ' <span class="badge on">명시사항 · 항상 표시</span>' : "") + (calc ? ' <span class="badge warn">가격 기준 계산 수치 포함</span>' : "") + '</label>' +
+          '<p class="pv">' + esc(secText(s).slice(0, 110)) + '…</p></div></div>';
+      }).join("");
+      secs.forEach(function (s, i) { document.getElementById("s" + i).onchange = function (ev) { secHide[i] = !ev.target.checked; }; });
+    }
+
+    var pe = document.getElementById("pe"), pm = document.getElementById("pm"), lastP = it.price;
+    function newPrice() { return (parseInt(pe.value, 10) || 0) * 10000 + (parseInt(pm.value, 10) || 0); }
+    function onPrice() {
+      var p = newPrice();
+      document.getElementById("pv").textContent = p ? won(p) + "원" : "";
+      var note = document.getElementById("pnote");
+      if (p && p !== orig.price) {
+        // 가격 기준으로 계산된 수치가 있는 섹션은 기본으로 숨긴다(옛 가격 기준 숫자가 남지 않게)
+        if (lastP === orig.price) secs.forEach(function (s, i) { if (isCalc(s)) secHide[i] = true; });
+        note.innerHTML = '<div class="alert"><b>가격을 바꾸면</b><br>· 요약·제목·검색용 설명에 적힌 옛 가격(' + won(orig.price) + ')은 저장할 때 새 가격으로 자동으로 바뀝니다.<br>' +
+          '· 평당가·수익률·실투자금처럼 <b>가격으로 계산한 숫자는 자동으로 바뀌지 않습니다.</b> 그래서 그런 섹션은 아래에서 기본으로 숨김 처리했습니다.<br>' +
+          '· 나중에 Claude에게 "가격 바꾼 매물 점검해줘"라고 하시면 계산 수치를 새 가격으로 고쳐 다시 보이게 합니다.</div>';
+      } else {
+        if (lastP !== orig.price) secs.forEach(function (s, i) { secHide[i] = !!s.hidden; });
+        note.innerHTML = "";
+      }
+      lastP = p; drawSecs(p);
+    }
+    pe.oninput = pm.oninput = onPrice; onPrice();
+
+    function back() { listView(); }
+    document.getElementById("back").onclick = function (e) { e.preventDefault(); back(); };
+    document.getElementById("cancel").onclick = back;
+
+    document.getElementById("save").onclick = function () {
+      var em = document.getElementById("em"); em.className = "msg err";
+      var p = newPrice(), ti = document.getElementById("ti").value.trim(), su = document.getElementById("su").value.trim();
+      var lines = [].map.call(sm.querySelectorAll("textarea"), function (t) { return t.value.trim(); }).filter(Boolean);
+      if (!p || p < 1000) { em.textContent = "매매가를 확인해 주세요."; return; }
+      if (!ti) { em.textContent = "제목이 비어 있습니다."; return; }
+      if (!lines.length) { em.textContent = "요약이 비어 있습니다."; return; }
+
+      var changed = [], forms = p !== orig.price ? priceForms(orig.price, p) : null;
+      var out = JSON.parse(JSON.stringify(orig));
+      out.title = ti; out.sub = su; out.summary = lines;
+      if (forms) {
+        var cnt = 0, fix = function (s) { var r = replacePrice(s, forms); cnt += r.n; return r.text; };
+        out.title = fix(out.title); out.sub = fix(out.sub); out.summary = out.summary.map(fix);
+        out.seo_title = fix(out.seo_title); out.seo_desc = fix(out.seo_desc); if (out.alt) out.alt = fix(out.alt);
+        if (out.sections) out.sections = out.sections.map(function (s) { return walkStrings(s, fix); });
+        out.price = p;
+        if (!out.price_review_from) out.price_review_from = orig.price;
+        changed.push("매매가 " + won(orig.price) + " → " + won(p) + " (문장 속 옛 가격 " + cnt + "곳 자동 변경)");
+      }
+      (out.sections || []).forEach(function (s, i) { if (secHide[i] && !locked(s)) s.hidden = true; else delete s.hidden; });
+      // 표시·광고: 가격은 요약에 반드시 보여야 한다
+      if (!out.summary.some(function (l) { return l.indexOf(won(out.price)) >= 0; })) {
+        em.textContent = "요약에 매매가(" + won(out.price) + " 원)가 적힌 줄이 없습니다. 가격 줄을 지우지 않았는지 확인해 주세요."; return;
+      }
+      if (out.title !== orig.title) changed.push("제목 변경");
+      if (out.sub !== orig.sub) changed.push("제목 아래 한 줄 변경");
+      if (JSON.stringify(out.summary) !== JSON.stringify(orig.summary) && !forms) changed.push("요약 변경");
+      var hid = (out.sections || []).filter(function (s, i) { return !!s.hidden !== !!(orig.sections[i] || {}).hidden; });
+      if (hid.length) changed.push("섹션 표시 변경: " + hid.map(function (s) { return s.h + (s.hidden ? " 숨김" : " 보이기"); }).join(", "));
+      if (!changed.length) { em.textContent = "바뀐 내용이 없습니다."; return; }
+      if (!confirm("매물번호 " + no + " 저장할까요?\n\n· " + changed.join("\n· "))) return;
+
+      var btn = this; btn.disabled = true; em.className = "msg"; em.textContent = "저장 중…";
+      var prevSha = sha;
+      fetchData().then(function () {
+        var cur = find(no);
+        if (JSON.stringify(cur) !== JSON.stringify(orig)) { var er = new Error("changed"); er.status = 409; throw er; }
+        data[data.indexOf(cur)] = out;
+        return commit("관리화면: 매물 " + no + " 수정 — " + changed.join(" / "));
+      }).then(function () {
+        listView();
+        watch(no, function (item) { return out.hidden || (item && item.price === won(out.price) + "원" && item.title === out.title); });
+      }).catch(function (e) { sha = prevSha; btn.disabled = false; em.className = "msg err"; em.textContent = errText(e); });
+    };
+  }
+
+  document.getElementById("logout").onclick = function () { store("rhea_admin_token", null); token = null; data = null; loginView(); };
+
+  token = load("rhea_admin_token");
+  if (token) {
+    app.innerHTML = '<p class="note">불러오는 중…</p>';
+    fetchData().then(listView).catch(function (e) { token = null; loginView(errText(e)); });
+  } else loginView();
+})();
+</script>
+</body></html>

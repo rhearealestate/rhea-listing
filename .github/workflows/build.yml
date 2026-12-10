@@ -1,0 +1,32 @@
+# 관리 화면(/admin/)이나 다른 곳에서 tools/ 아래 데이터가 바뀌면 자동으로 사이트를 다시 만들어 올린다.
+# Claude가 없어도 저장만 하면 몇 분 안에 매물 사이트에 반영되게 하기 위한 장치.
+name: 매물 사이트 자동 빌드
+on:
+  push:
+    branches: [main]
+    paths: ["tools/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 사이트 생성
+        run: python3 tools/build.py .
+      - name: 바뀐 파일 올리기
+        run: |
+          git config user.name "rhea-auto-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "바뀐 내용 없음"; exit 0; fi
+          git commit -m "자동 빌드: $(git log -1 --pretty=%s HEAD)"
+          git pull --rebase origin main
+          git push
