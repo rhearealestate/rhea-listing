@@ -30,3 +30,18 @@ jobs:
           git commit -m "자동 빌드: $(git log -1 --pretty=%s HEAD)"
           git pull --rebase origin main
           git push
+  # 바뀐 페이지 주소를 검색엔진(네이버·빙 등)에 알린다. 실패해도 사이트 빌드에는 영향이 없다.
+  notify:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: 검색엔진에 주소 알리기
+        env:
+          BEFORE: ${{ github.event.before || 'all' }}
+        run: python3 tools/indexnow.py "$BEFORE"
